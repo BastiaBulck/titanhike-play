@@ -196,6 +196,8 @@ const LOOKS={
 const isSkinRamp=(D,x)=>x===D.skin||x===PR.skin||x===PAL.skin2||x===PAL.skin3;
 function lookOf(D,L){ return {...D, armor:D.armor.map(()=>L.a), arms:D.arms.map(x=>x&&!isSkinRamp(D,x)?L.a:x), legs:D.legs.map(()=>L.l), boots:D.boots.map(()=>L.b), gloves:L.b, cape:L.c, lookTrim:L.t}; }
 const TRIM={Ember:PR.gold,Storm:['#1a1e2a','#4a5266','#8a94aa','#c8d0de','#ffffff'],Wildwood:['#2a1a0e','#6a4a26','#a88250','#d8bc88','#f6ecd0'],Tide:['#2a3440','#6a7a8a','#a8b8c4','#dce8ee','#ffffff'],Iron:['#2a0e06','#6a2a10','#a8521e','#d88a46','#f6c48a'],Dusk:['#1e1a2e','#4e4a6e','#8e88b0','#cac4e4','#ffffff']};
+// Body builds: slim, standard, heavy. tw torso half-width, ar arm radius, leg leg width, sp extra foot spread.
+const BUILD={slim:{tw:-1,ar:-.3,leg:-.3,sp:-.5},std:{tw:0,ar:0,leg:0,sp:0},heavy:{tw:3.6,ar:1.2,leg:1.1,sp:2}};
 const RANKS=['Recruit','Veteran','Legend','Master'];
 const HEROES={
   ember:{ name:'Ruvo', names:['Ember Recruit','Ember Veteran','Ember Legend','Living Flame'], faction:'Ember', el:'fire', female:false, hairStyle:'spiky', ears:'wolf', tail:'fox', weapon:'sword',
@@ -208,11 +210,11 @@ const HEROES={
     armor:[['#0e1430','#1e2a5a','#2e4282','#4a64b0','#7a96e0'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa']], arms:[null,['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa']],
     legs:[['#10141e','#262c3e','#3a4258','#525c78','#707c9a'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa']], boots:[['#1a1018','#3a2430','#5a3848','#7a5060','#9a6c7c'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa'],['#101a30','#3a4a6e','#6a7ea4','#a2b4d4','#e4eefa']], gloves:['#0e1430','#1e2a5a','#2e4282','#4a64b0','#7a96e0'],
     cape:['#060c2a','#122266','#1e3aa0','#3a62d8','#7aa0ff'], trim:PR.gold, gem:['#0c2a6a','#1a6ad8','#5ad6ff','#bff4ff','#ffffff'], eyes:[['#2a2a8a','#4a5ad8','#8ac8ff'],['#2a2a8a','#4a5ad8','#8ac8ff'],['#1a4ab8','#5aa8ff','#d8f4ff']], brow:'#2a3058' },
-  cinder:{ name:'Emra', outfit:'tunic', names:['Cinder Kit','Cinder Blade','Cinder Queen','Living Ember'], faction:'Ember', el:'fire', female:true, hairStyle:'pony', ears:'cat', tail:'cat', weapon:'daggers',
+  cinder:{ build:'slim', name:'Emra', outfit:'tunic', names:['Cinder Kit','Cinder Blade','Cinder Queen','Living Ember'], faction:'Ember', el:'fire', female:true, hairStyle:'pony', ears:'cat', tail:'cat', weapon:'daggers',
     skin:PAL.skin2, hair:[PR.red,PR.red,['#4a0606','#a8140e','#e8401a','#ff7a3a','#ffc080']], earC:PR.red, tailC:PR.red, inner:PAL.pink,
     armor:[PR.leather,PAL.wine,PAL.wine], arms:[null,PR.leather,PAL.wine], legs:[PR.cloth,PR.leather,PAL.wine], boots:[PR.leather,PR.leather,PAL.wine], gloves:PR.leather,
     cape:PR.hot, trim:PR.gold, gem:PR.gem, eyes:[['#6a1a06','#c4401a','#f0a020'],['#6a1a06','#c4401a','#f0a020'],['#c8401a','#ffaa3a','#fff2a0']], brow:'#5a0a0a' },
-  gale:{ name:'Tavi', outfit:'tunic', scarf:true, names:['Gale Fledgling','Gale Archer','Gale Skylord','Living Gale'], faction:'Storm', el:'storm', female:false, hairStyle:'short', ears:'feather', tail:'none', wings:'feather', weapon:'bow',
+  gale:{ build:'slim', name:'Tavi', outfit:'tunic', scarf:true, names:['Gale Fledgling','Gale Archer','Gale Skylord','Living Gale'], faction:'Storm', el:'storm', female:false, hairStyle:'short', ears:'feather', tail:'none', wings:'feather', weapon:'bow',
     skin:PR.skin, hair:[PAL.blond,PAL.blond,PAL.white], earC:PAL.feather, tailC:PAL.feather, inner:PAL.white,
     armor:[PAL.sea,PAL.steel,PAL.steel], arms:[PR.skin,PAL.sea,PAL.steel], legs:[PR.cloth,PAL.sea,PAL.steel], boots:[PR.leather,PAL.steel,PAL.steel], gloves:PR.leather,
     cape:['#060c2a','#122266','#1e3aa0','#3a62d8','#7aa0ff'], trim:PR.gold, gem:['#0c2a6a','#1a6ad8','#5ad6ff','#bff4ff','#ffffff'], eyes:[['#5a3a06','#a8741a','#f0c040'],['#5a3a06','#a8741a','#f0c040'],['#1a4ab8','#5aa8ff','#d8f4ff']], brow:'#6a4a14' },
@@ -220,27 +222,27 @@ const HEROES={
     skin:PAL.skin3, hair:[PAL.greenHair,PAL.greenHair,PAL.greenHair], earC:PAL.cream, tailC:PAL.cream, inner:PAL.pink,
     armor:[PAL.leaf,PAL.leaf,PAL.moss], arms:[null,PR.leather,PAL.leaf], legs:[PR.leather,PAL.bark,PAL.moss], boots:[PR.leather,PAL.bark,PAL.bark], gloves:PR.leather,
     cape:PAL.leaf, trim:PR.gold, gem:['#0e3a14','#2a8a2a','#5ac83a','#b4f06a','#f0ffc8'], eyes:[['#0e4a1a','#2a9a3a','#9ae06a'],['#0e4a1a','#2a9a3a','#9ae06a'],['#2a9a3a','#7ae05a','#f0ffc8']], brow:'#2a5a1a' },
-  bramble:{ name:'Brano', outfit:'tunic', names:['Bramble Sapling','Bramble Druid','Bramble Elder','Living Forest'], faction:'Wildwood', el:'wild', female:false, hairStyle:'spiky', ears:'antler', tail:'none', weapon:'hammer',
+  bramble:{ build:'heavy', name:'Brano', outfit:'tunic', names:['Bramble Sapling','Bramble Druid','Bramble Elder','Living Forest'], faction:'Wildwood', el:'wild', female:false, hairStyle:'spiky', ears:'antler', tail:'none', weapon:'hammer',
     skin:PAL.skin2, hair:[['#141a0a','#2e4a16','#4a7a22','#7aa83a','#b4d870'],['#141a0a','#2e4a16','#4a7a22','#7aa83a','#b4d870'],['#141a0a','#2e4a16','#4a7a22','#7aa83a','#b4d870']], earC:PAL.bark, tailC:PAL.bark, inner:PAL.leaf,
     armor:[PAL.bark,PAL.bark,PAL.bark], arms:[PAL.skin2,PAL.moss,PAL.bark], legs:[PAL.bark,PAL.moss,PAL.moss], boots:[PR.leather,PAL.bark,PAL.bark], gloves:PAL.bark,
     cape:PAL.moss, trim:PR.gold, gem:['#0e3a14','#2a8a2a','#5ac83a','#b4f06a','#f0ffc8'], eyes:[['#3a2a0a','#7a5a1a','#c8a040'],['#3a2a0a','#7a5a1a','#c8a040'],['#2a9a3a','#7ae05a','#f0ffc8']], brow:'#3a2010', scar:true },
-  coral:{ name:'Nerra', outfit:'tunic', names:['Coral Diver','Coral Lancer','Coral Empress','Living Tide'], faction:'Tide', el:'tide', female:true, hairStyle:'long', ears:'fin', tail:'fish', weapon:'trident',
+  coral:{ build:'slim', name:'Nerra', outfit:'tunic', names:['Coral Diver','Coral Lancer','Coral Empress','Living Tide'], faction:'Tide', el:'tide', female:true, hairStyle:'long', ears:'fin', tail:'fish', weapon:'trident',
     skin:PAL.skin3, hair:[PAL.tealHair,PAL.tealHair,PAL.tealHair], earC:PAL.coral, tailC:PAL.coral, inner:PAL.coral,
     armor:[PAL.sea,PAL.pearl,PAL.pearl], arms:[null,PAL.sea,PAL.pearl], legs:[PAL.sea,PAL.sea,PAL.pearl], boots:[PAL.coral,PAL.pearl,PAL.pearl], gloves:PAL.sea,
     cape:PAL.sea, trim:PR.gold, gem:PAL.coral, eyes:[['#06404a','#1a8a94','#7ae0e0'],['#06404a','#1a8a94','#7ae0e0'],['#1a7ac8','#4ac0f0','#e0fcff']], brow:'#0e4a54' },
-  reef:{ name:'Koro', outfit:'vest', names:['Reef Pup','Reef Raider','Reef Admiral','Living Deep'], faction:'Tide', el:'tide', female:false, hairStyle:'spiky', ears:'fin', tail:'shark', weapon:'sword',
+  reef:{ build:'heavy', name:'Koro', outfit:'vest', names:['Reef Pup','Reef Raider','Reef Admiral','Living Deep'], faction:'Tide', el:'tide', female:false, hairStyle:'spiky', ears:'fin', tail:'shark', weapon:'sword',
     skin:PR.skin, hair:[PAL.darkHair,PAL.darkHair,PAL.sea], earC:PAL.sea, tailC:PAL.sea, inner:PAL.pearl,
     armor:[PAL.sea,PAL.sea,PAL.sea], arms:[PR.skin,PR.skin,PAL.sea], legs:[PR.cloth,PAL.sea,PAL.sea], boots:[PR.leather,PR.leather,PAL.steel], gloves:PR.leather,
     cape:PAL.coral, trim:PR.gold, gem:['#0a3a6a','#1a7ac8','#4ac0f0','#a8ecff','#ffffff'], eyes:[['#06304a','#1a6a94','#6ac0e0'],['#06304a','#1a6a94','#6ac0e0'],['#1a7ac8','#4ac0f0','#e0fcff']], brow:'#141a28' },
-  brunn:{ name:'Bruk', names:['Iron Cub','Iron Guard','Iron Bastion','Living Steel'], faction:'Iron', el:'iron', female:false, hairStyle:'short', ears:'bear', tail:'none', weapon:'hammer', bulky:true, beard:true,
+  brunn:{ build:'heavy', name:'Bruk', names:['Iron Cub','Iron Guard','Iron Bastion','Living Steel'], faction:'Iron', el:'iron', female:false, hairStyle:'short', ears:'bear', tail:'none', weapon:'hammer', beard:true,
     skin:PAL.skin2, hair:[PAL.brownHair,PAL.brownHair,PAL.brownHair], earC:PAL.brownHair, tailC:PAL.brownHair, inner:PAL.bark,
     armor:[PR.leather,PAL.steel,PAL.steel], arms:[PAL.skin2,PAL.steel,PAL.steel], legs:[PR.cloth,PAL.steel,PAL.steel], boots:[PR.leather,PAL.steel,PAL.steel], gloves:PAL.steel,
     cape:PR.red, trim:PR.gold, gem:PR.gold, eyes:[['#3a2a0a','#7a5a1a','#c8a040'],['#3a2a0a','#7a5a1a','#c8a040'],['#a8661a','#f9c83e','#fff2a6']], brow:'#24140a' },
-  anvil:{ name:'Varka', names:['Anvil Squire','Anvil Breaker','Anvil Champion','Living Anvil'], faction:'Iron', el:'iron', female:true, hairStyle:'pony', ears:'bull', tail:'none', weapon:'axe', bulky:true,
+  anvil:{ build:'heavy', name:'Varka', names:['Anvil Squire','Anvil Breaker','Anvil Champion','Living Anvil'], faction:'Iron', el:'iron', female:true, hairStyle:'pony', ears:'bull', tail:'none', weapon:'axe',
     skin:PR.skin, hair:[PAL.silver,PAL.silver,PAL.silver], earC:PAL.cream, tailC:PAL.cream, inner:PAL.pink,
     armor:[PAL.bronze,PAL.bronze,PAL.steel], arms:[null,PAL.bronze,PAL.steel], legs:[PR.cloth,PAL.bronze,PAL.steel], boots:[PR.leather,PAL.bronze,PAL.steel], gloves:PAL.bronze,
     cape:PR.red, trim:PR.gold, gem:PR.gold, eyes:[['#4a2a0a','#a0601e','#f4c068'],['#4a2a0a','#a0601e','#f4c068'],['#a8661a','#f9c83e','#fff2a6']], brow:'#4a5266' },
-  luna:{ name:'Velune', outfit:'robe', names:['Luna Dreamer','Luna Mystic','Luna Oracle','Living Night'], faction:'Dusk', el:'dusk', female:true, hairStyle:'long', ears:'bat', tail:'none', wings:'bat', weapon:'staff',
+  luna:{ build:'slim', name:'Velune', outfit:'robe', names:['Luna Dreamer','Luna Mystic','Luna Oracle','Living Night'], faction:'Dusk', el:'dusk', female:true, hairStyle:'long', ears:'bat', tail:'none', wings:'bat', weapon:'staff',
     skin:PAL.skin3, hair:[PAL.violetHair,PAL.violetHair,PAL.white], earC:PAL.night, tailC:PAL.night, inner:PAL.plum,
     armor:[PAL.night,PAL.night,PAL.night], arms:[null,PAL.night,PAL.night], legs:[PAL.night,PAL.night,PAL.night], boots:[PAL.plum,PAL.plum,PAL.plum], gloves:PAL.plum,
     cape:PAL.plum, trim:PR.gold, gem:['#1a0a3a','#4a1a8a','#8a4ae0','#c89aff','#ffffff'], eyes:[['#3a1a6a','#7a4ac0','#c8a8ff'],['#3a1a6a','#7a4ac0','#c8a8ff'],['#8a4ae0','#c89aff','#ffffff']], brow:'#3a1a64' },
@@ -250,8 +252,8 @@ const HEROES={
     cape:PAL.night, trim:['#2a2a3a','#6a6a8a','#a8a8c4','#dcdcee','#ffffff'], gem:['#1a0a3a','#4a1a8a','#8a4ae0','#c89aff','#ffffff'], eyes:[['#5a3a06','#c8901a','#ffd040'],['#5a3a06','#c8901a','#ffd040'],['#8a4ae0','#c89aff','#ffffff']], brow:'#141a28' },
 };
 function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES[id],LOOKS[o.look]):HEROES[id], E=ELEMENT[D.el], M=S===3, s=Math.min(2,S), f=o.still?0:Math.floor(t*10)%4, g=new PG(96,96), up=o.still?0:o.walk?(Math.floor(t*10)%2):(Math.sin(t*Math.PI*2)>.3?1:0), blink=!o.still&&(t%3.2)<.12, fem=D.female;
-  const P=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9,hip:65,ar:3},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:10.5,hip:64,ar:3.4}][s];
-  const TW=P.tw-(fem?1:0)+(D.bulky?1.5:0), AR=P.ar-(fem?.3:0)+(D.bulky?.5:0), cx=40, hy=P.hy+up, ty=P.ty+up, by=ty+P.th-2;
+  const P=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9.6,hip:65,ar:3.1},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:11.4,hip:64,ar:3.6}][s];
+  const BD=BUILD[D.build||'std'], TW=P.tw-(fem?1:0)+BD.tw, AR=P.ar-(fem?.3:0)+BD.ar, cx=40, hy=P.hy+up, ty=P.ty+up, by=ty+P.th-2;
   const A=M?E.body:D.armor[s], ARM=M?E.body:(D.arms[s]||D.skin), LEG=M?E.body:D.legs[s], BOOT=M?E.body:D.boots[s], GL=M?E.body:D.gloves, H=D.hair[s], SK=D.skin, CAPE=M?E.cape:D.cape, T=M?E.glow:(D.lookTrim||TRIM[D.faction]||D.trim);
   const OUT=D.outfit||'armor', HAND=OUT==='armor'||M?GL:D.skin, ARM2=OUT==='vest'?D.skin:OUT==='armor'||M?ARM:A;
   // long hair falls behind the shoulders
@@ -273,9 +275,9 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
   if(s) g.part(q=>q.poly(s===1?[[cx-8,ty],[cx+5,ty],[cx+8,by+10],[cx+2,by+14],[cx-4,by+10],[cx-10,by+15],[cx-14,by+8]]:[[cx-9,ty-1],[cx+6,ty-1],[cx+12,92],[cx+6,88],[cx+1,93],[cx-5,87],[cx-11,93],[cx-15,86],[cx-18,90],[cx-17,74]],CAPE));
   // legs
   const wk=o.walk&&!o.still?[[3,-3],[0,0],[-3,3],[0,0]][f]:[0,0], lift=o.walk&&!o.still?[[0,1],[0,0],[1,0],[0,0]][f]:[0,0];
-  if(OUT==='robe'){ for(const d of [-1,1]) g.part(q=>{ const j=d<0?0:1, x1=cx+d*(fem?5.5:6.5)+wk[j]*.6; q.box(Math.round(x1-3),86-lift[j]*2,7,6,BOOT,{k:1}); q.ball(x1+(d>0?3.5:1.5),90-lift[j]*2,2.6,2,BOOT); });
+  if(OUT==='robe'){ for(const d of [-1,1]) g.part(q=>{ const j=d<0?0:1, x1=cx+d*((fem?5.5:6.5)+BD.sp)+wk[j]*.6; q.box(Math.round(x1-3),86-lift[j]*2,7,6,BOOT,{k:1}); q.ball(x1+(d>0?3.5:1.5),90-lift[j]*2,2.6,2,BOOT); });
     g.part(q=>{ const sw=Math.sin(t*Math.PI*2)*(o.still?0:.8); q.poly([[cx-TW+1,P.hip-6],[cx+TW-1,P.hip-6],[cx+TW+4+sw,88],[cx+TW+2,90],[cx-TW-2,90],[cx-TW-4+sw,88]],A); for(let x=Math.round(cx-TW-3);x<=cx+TW+3;x++) q.set(x,88,T[3]); for(let y=P.hip;y<88;y+=1) q.set(cx+1,y,A[1]); }); }
-  else for(const d of [-1,1]) g.part(q=>{ const j=d<0?0:1, x0=cx+d*3.3, x1=cx+d*(fem?6.5:7.5)+wk[j], w=[3.3,3.5,3.8][s]-(fem?.3:0); q.limb(x0,P.hip,x1,88-lift[j]*2,w,w-.4,LEG); if(s&&OUT==='armor') q.ball(x0+d*2,P.hip+(88-P.hip)*.45,w-.3,2.4,T);
+  else for(const d of [-1,1]) g.part(q=>{ const j=d<0?0:1, x0=cx+d*(3.3+BD.sp*.4), x1=cx+d*((fem?6.5:7.5)+BD.sp)+wk[j], w=[3.3,3.6,4][s]-(fem?.3:0)+BD.leg; q.limb(x0,P.hip,x1,88-lift[j]*2,w,w-.4,LEG); if(s&&OUT==='armor') q.ball(x0+d*2,P.hip+(88-P.hip)*.45,w-.3,2.4,T);
     q.part(z=>{ z.box(Math.round(x1-3.5),86-lift[j]*2,8,6,BOOT,{k:1}); z.ball(x1+(d>0?4:2),90-lift[j]*2,2.8,2.2,BOOT); for(let i=0;i<7;i++) z.set(Math.round(x1-3.5)+i,91-lift[j]*2,BOOT[1]); if(s&&OUT==='armor') for(let i=0;i<6;i++) z.set(Math.round(x1-3)+i,86-lift[j]*2,T[3]); }); });
   // a short skirt of plates for the women from the veteran on
   if(D.weapon==='daggers') g.part(q=>{ const x0=cx-TW-2, y0=ty+P.th+3, a=2.35, L=[8,10,12][s], ca=Math.cos(a), sa=Math.sin(a), nx=-sa, ny=ca, bw=[1.4,1.6,1.9][s]; q.poly([[x0-nx*bw,y0-ny*bw],[x0+nx*bw,y0+ny*bw],[x0+ca*L,y0+sa*L]],s?PR.blade:PR.iron); });
@@ -343,7 +345,7 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
     if(D.ears==='bat') g.part(q=>{ q.poly([[X-7,hy-7],[X-15,hy-9-14*z],[X-10,hy-15],[X-2,hy-11]],C); }); }
   if(D.ears==='horns') g.part(q=>{ const C=D.earC, z=[.75,.9,1.1][s]; q.limb(X-5,hy-9,X-9-5*z,hy-15-5*z,2.3,1.6,C).limb(X-9-5*z,hy-15-5*z,X-16-6*z,hy-14-5*z,1.6,.6,C); });
   g.part(q=>{ q.ball(X+1.5,hy+2.5,rx-2.3,ry-2.6,SK); q.poly([[X-6,hy+5],[X+11,hy+5],[X+6,hy+ry-1.2],[X+2,hy+ry],[X-3,hy+ry-2]],SK,{top:false}); });
-  if(D.beard&&s) g.part(q=>q.poly([[X-7,hy+7],[X+11,hy+7],[X+9,hy+ry],[X+3,hy+ry+3],[X-3,hy+ry+1],[X-7,hy+ry-3]],H));
+  if(D.beard&&s) g.part(q=>q.poly([[X-6,hy+9],[X+10,hy+9],[X+9,hy+ry],[X+3,hy+ry+2],[X-2,hy+ry+1],[X-6,hy+ry-2]],[H[1],H[2],H[3],H[4],H[4]])); // a short, lighter beard keeps the face readable
   if(D.ears==='wolf') g.part(q=>{ q.poly([[X+3,hy-10],[X+9,hy-22],[X+11,hy-7]],D.earC); q.poly([[X+5,hy-10],[X+8,hy-17],[X+9,hy-9]],D.inner,{flat:1}); });
   { const C=D.earC, I=D.inner, z=[.75,.88,1.05][s];
     if(D.ears==='cat'||D.ears==='owl') g.part(q=>{ q.poly([[X+3,hy-10],[X+9,hy-19],[X+11,hy-7]],C); if(D.ears==='cat') q.poly([[X+5,hy-10],[X+8,hy-15],[X+9,hy-9]],I,{flat:1}); else for(let i=0;i<3;i++) q.set(X+6+i,hy-12+i*2,C[4]); });
