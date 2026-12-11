@@ -1633,7 +1633,7 @@ const ACT={ fight:()=>startFight(st.cleared), train:()=>startFight(st.cleared-1,
   master:b=>{ const m=st.mons[b.dataset.i]; if(!canMaster(m,st)) return; const old=nameOf(m); st.pit-=MASTER.pit; m.shard-=MASTER.shards; m.mst=1; m.stage=3; undo=null; save(); render(); evolved(old,m); },
   pick:b=>{ pick=b.dataset.k; const y=panel.scrollTop; render(); panel.scrollTop=y; }, qty:b=>{ const i=document.getElementById('val'); if(i){ i.value=b.dataset.v; i.focus(); } }, log:()=>logSport(parseFloat(($('#val').value||'').replace(',','.'))), undo:()=>{ if(!undo) return; st.mons=JSON.parse(undo.mons); sel=null; st.skills=JSON.parse(undo.skills); st.pit=undo.pit; st.meter=undo.meter; st.eggs=undo.eggs; st.log.length=undo.n; undo=null; save(); render(); toast(t('move.undone')); }, hatch, crack,
   openback:()=>{ shut(); ACT.loot(); }, loot:()=>{ const w=Math.floor(waiting()); if(w<1){ toast(t('chest.empty')); return; } cheer(earn(w,rate()*240)); st.idle=Date.now(); snd('coin'); if(!calm) for(let i=0;i<12;i++) fx.push({k:'coin',x:W-34,y:42,vx:-20-Math.random()*70,vy:-30-Math.random()*40,t:0,l:.9}); save(); const y=panel.scrollTop; render(); panel.scrollTop=y; },
-  opts:()=>{ if(fight||run||dig||drum) return; const n=st.days.length; sheet(`<h2>${t('opt.title')}</h2><p>${t('opt.stats',{d:n,w:st.wins,f:st.fights,n:st.log.length})}</p><div class="langs" role="group" aria-label="${t('opt.lang')}" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(LANGS).map(l=>`<button class="btn cut quiet small" data-a="lang" data-k="${l}" lang="${l}" aria-pressed="${l===LANG}" ${l===LANG?'style="background:#ffe9a8"':''}>${LANG_NAMES[l]||l}</button>`).join('')}</div><button class="btn cut quiet" data-a="mute">${t('opt.sound',{x:t(st.mute?'w.off':'w.on')})}</button><button class="btn cut quiet" data-a="song">${t('opt.music',{x:t(st.music?'w.on':'w.off')})}</button><button class="btn cut quiet" data-a="goals">${t('opt.goal')}</button><button class="btn cut quiet" data-a="fbopen">${t('fb.open')}</button><button class="btn cut quiet" data-a="helpset">${t('opt.help',{x:t('help.set.'+(st.help||'full'))})}</button><button class="btn cut quiet" data-a="skip">${t('opt.skip')}</button><button class="btn cut quiet" data-a="wipe">${t(wipe?'opt.sure':'opt.wipe')}</button><claude-share></claude-share><button class="btn cut big" data-a="shut">${t('w.close')}</button>`,1); },
+  opts:()=>{ if(fight||run||dig||drum) return; const n=st.days.length; sheet(`<h2>${t('opt.title')}</h2><p>${t('opt.stats',{d:n,w:st.wins,f:st.fights,n:st.log.length})}</p><div class="langs" role="group" aria-label="${t('opt.lang')}" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(LANGS).map(l=>`<button class="btn cut quiet small" data-a="lang" data-k="${l}" lang="${l}" aria-pressed="${l===LANG}" ${l===LANG?'style="background:#ffe9a8"':''}>${LANG_NAMES[l]||l}</button>`).join('')}</div><button class="btn cut quiet" data-a="mute">${t('opt.sound',{x:t(st.mute?'w.off':'w.on')})}</button><button class="btn cut quiet" data-a="song">${t('opt.music',{x:t(st.music?'w.on':'w.off')})}</button><button class="btn cut quiet" data-a="goals">${t('opt.goal')}</button><button class="btn cut quiet" data-a="bak">${t('bak.open')}</button><button class="btn cut quiet" data-a="hsopen">${t('hs.open')}</button><button class="btn cut quiet" data-a="fbopen">${t('fb.open')}</button><button class="btn cut quiet" data-a="helpset">${t('opt.help',{x:t('help.set.'+(st.help||'full'))})}</button><button class="btn cut quiet" data-a="skip">${t('opt.skip')}</button><button class="btn cut quiet" data-a="wipe">${t(wipe?'opt.sure':'opt.wipe')}</button><claude-share></claude-share><button class="btn cut big" data-a="shut">${t('w.close')}</button>`,1); },
   lang:b=>{ if(b.dataset.k===LANG) return; setLang(b.dataset.k); snd('tap'); render(); ACT.opts(); },
   song:()=>{ st.music=st.music?0:1; save(); audio(); tune(); ACT.opts(); }, mute:()=>{ st.mute=st.mute?0:1; save(); ACT.opts(); }, skip:()=>{ st.idle-=8*36e5; save(); shut(); render(); toast(t('opt.skipped')); }, wipe:()=>{ if(!wipe){ wipe=1; ACT.opts(); setTimeout(()=>wipe=0,4000); return; } wipe=0; const m=st.mute; st=fresh(); st.mute=m; newDay(); save(); tab='quest'; begin(); },
   goals:()=>askGoal(true), goal:b=>{ st.goal=+b.dataset.v; newWeek(); const now=!st.onb||weekPts()===0; if(now) st.wk.goal=st.goal; save(); if(st.onb){ shut(); render(); if(!now){ toast(t('goal.next')); return; } toast(t('opt.goalChanged')); } else askSteps(); }, steps:b=>{ st.onb=1; pick='walk'; tab='quest'; logSport(+b.dataset.v); $('#toast').classList.remove('on'); hatch(); }, start:()=>askHelp(), help:b=>{ st.help=b.dataset.k; save(); if(st.onb){ shut(); render(); toast(t('help.toast',{x:t('help.'+b.dataset.k)})); } else askGoal(); }, tipok:()=>{ st.tips=st.tips||{}; st.tips[tab]=1; save(); const y=panel.scrollTop; render(); panel.scrollTop=y; }, helpset:()=>askHelp() };
@@ -1685,5 +1685,97 @@ function begin(){ fight=null; run=null; dig=null; drum=null; render(); if(st.onb
 function back(){ const w=Math.floor(waiting()); if(st.onb<2||w<rate()*180) return; const ms=Date.now()-st.idle, h=Math.floor(ms/36e5); sheet(`<h2>${t('back.title')}</h2><div class="row" style="justify-content:center;gap:0">${team().map(m=>img(url(m.fam,m.stage,m)).replace('class="px"','class="px pop" style="width:84px;height:79px;margin:0 -4px"')).join('')}</div><p>${t('back.walked',{time:h>=24?t('back.days',{n:Math.floor(h/24)}):t('back.hours',{n:h}),full:ms/6e4>IDLE_CAP?t('back.full'):''})}</p><p class="num prize">${t('w.coins',{n:num(w)})} <span class="x">${t('w.expEach',{n:num(Math.min(w,rate()*240)*TUNE.ex)})}</span></p><button class="btn cut big" data-a="openback">${t('back.open')}</button>${kracht()<100?`<p class="soft">${t('back.move')}</p>`:''}`); }
 function start(d){ localize(); staticText(); let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(d&&d.v===1&&(!o||d.t>=o.t)) o=d; if(!adopt(o)) newDay(); begin(); requestAnimationFrame(frame); remote(); }
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>st); if(hot&&hot.ready) hot.ready(start); else start(hot&&hot.data);
+
+// ---------- save code: copy your progress to another phone or keep it safe (no server needed)
+// Format: "TH1." + base64url(gzip(JSON)); "TH0." + base64url(JSON) where the browser has no CompressionStream. A raw JSON file also works.
+Object.assign(LANGS.en,{
+  'bak.open':'Save code (backup)', 'bak.title':'Save code', 'bak.sub':'Your progress is stored only in this browser. Keep a save code so you never lose it, and use it to move to another phone.',
+  'bak.last':'Last save code: {x}', 'bak.never':'never', 'bak.today':'today', 'bak.days':'{n} {n|day|days} ago',
+  'bak.copy':'Copy save code', 'bak.file':'Download as file', 'bak.copied':'Save code copied. Paste it somewhere safe, for example a chat with yourself.', 'bak.nocopy':'Copying did not work. Use the file instead.',
+  'bak.load':'Restore from a save code', 'bak.paste':'Paste a save code here', 'bak.pick':'Or pick a file', 'bak.go':'Restore', 'bak.sure':'This replaces your current progress. Tap again to restore.',
+  'bak.bad':'That save code does not work. Check that you copied all of it.', 'bak.done':'Progress restored. Welcome back!',
+  'bak.home':'Tip: add Titanhike to your home screen. Then your phone will not clear it.', 'bak.homeIos':'Tip: tap Share and then "Add to Home Screen". Safari clears websites you have not opened for 7 days, but not apps on your home screen.',
+  'bak.nag':'Keep your progress safe: make a save code in Settings.'
+});
+Object.assign(LANGS.nl,{
+  'bak.open':'Bewaarcode (back-up)', 'bak.title':'Bewaarcode', 'bak.sub':'Je voortgang staat alleen in deze browser. Maak een bewaarcode, dan verlies je niets en kun je verhuizen naar een andere gsm.',
+  'bak.last':'Laatste bewaarcode: {x}', 'bak.never':'nog nooit', 'bak.today':'vandaag', 'bak.days':'{n} {n|dag|dagen} geleden',
+  'bak.copy':'Kopieer bewaarcode', 'bak.file':'Download als bestand', 'bak.copied':'Bewaarcode gekopieerd. Plak hem ergens veilig, bijvoorbeeld in een chat met jezelf.', 'bak.nocopy':'Kopiëren lukte niet. Gebruik het bestand.',
+  'bak.load':'Herstel met een bewaarcode', 'bak.paste':'Plak hier een bewaarcode', 'bak.pick':'Of kies een bestand', 'bak.go':'Herstel', 'bak.sure':'Dit vervangt je huidige voortgang. Tik nog eens om te herstellen.',
+  'bak.bad':'Die bewaarcode werkt niet. Kijk of je hem helemaal gekopieerd hebt.', 'bak.done':'Voortgang hersteld. Welkom terug!',
+  'bak.home':'Tip: zet Titanhike op je beginscherm. Dan wist je gsm het niet.', 'bak.homeIos':'Tip: tik op Deel en dan "Zet op beginscherm". Safari wist websites die je 7 dagen niet opende, maar geen apps op je beginscherm.',
+  'bak.nag':'Bewaar je voortgang: maak een bewaarcode in Instellingen.'
+});
+const BAK=(()=>{
+  const b64=u=>{ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const unb64=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const r=atob(s), u=new Uint8Array(r.length); for(let i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; };
+  const pipe=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer());
+  const gz=typeof CompressionStream!=='undefined';
+  async function make(){ const u=new TextEncoder().encode(JSON.stringify(st)); return gz?'TH1.'+b64(await pipe(u,new CompressionStream('gzip'))):'TH0.'+b64(u); }
+  async function read(s){ s=(s||'').trim(); if(s[0]==='{') return JSON.parse(s); s=s.replace(/\s+/g,''); const m=/^TH([01])\.([A-Za-z0-9_-]+)$/.exec(s); if(!m) return null;
+    let u=unb64(m[2]); if(m[1]==='1'){ if(!gz) return null; u=await pipe(u,new DecompressionStream('gzip')); } return JSON.parse(new TextDecoder().decode(u)); }
+  const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const home=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const ago=()=>{ if(!st.bak) return t('bak.never'); const n=Math.floor((Date.now()-st.bak)/864e5); return n<1?t('bak.today'):t('bak.days',{n}); };
+  let sure=0, pasted='';
+  function view(){ const ta=`style="width:100%;font:15px/1.4 'Atkinson Hyperlegible',sans-serif;padding:10px;border-radius:12px;border:1.5px solid #c9d2d8;box-sizing:border-box;word-break:break-all"`;
+    sheet(`<h2>${t('bak.title')}</h2><p class="soft">${t('bak.sub')}</p><p><b>${t('bak.last',{x:ago()})}</b></p>${home()?'':`<p class="soft">${t(ios()?'bak.homeIos':'bak.home')}</p>`}
+    <button class="btn cut big" data-a="bakcopy">${t('bak.copy')}</button><button class="btn cut quiet" data-a="bakfile">${t('bak.file')}</button>
+    <h3 style="margin:14px 0 4px">${t('bak.load')}</h3><textarea id="baktxt" rows="3" ${ta} placeholder="${t('bak.paste')}" aria-label="${t('bak.paste')}">${pasted.replace(/</g,'&lt;')}</textarea>
+    <label class="btn cut quiet small" style="cursor:pointer">${t('bak.pick')}<input id="bakin" type="file" accept=".txt,.json,text/plain,application/json" hidden></label>
+    <button class="btn cut" data-a="bakgo">${t(sure?'bak.sure':'bak.go')}</button><button class="btn cut quiet" data-a="opts">${t('w.close')}</button>`,1);
+    const f=document.getElementById('bakin'); if(f) f.onchange=async()=>{ const x=f.files&&f.files[0]; if(!x) return; pasted=(await x.text()).trim(); sure=0; view(); };
+    const a=document.getElementById('baktxt'); if(a) a.oninput=()=>{ pasted=a.value; if(sure){ sure=0; const g=over.querySelector('[data-a="bakgo"]'); if(g) g.textContent=t('bak.go'); } }; }
+  function mark(){ st.bak=Date.now(); save(); }
+  Object.assign(ACT,{
+    bak:()=>{ if(fight||run||dig||drum) return; sure=0; pasted=''; view(); },
+    bakcopy:async()=>{ let ok=false; try{ await navigator.clipboard.writeText(await make()); ok=true; }catch(e){} if(ok) mark(); toast(t(ok?'bak.copied':'bak.nocopy')); if(ok) view(); },
+    bakfile:async()=>{ const code=await make(), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([code+'\n'],{type:'text/plain'})); a.download='titanhike-'+dayOf()+'.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); mark(); view(); },
+    bakgo:async()=>{ const a=document.getElementById('baktxt'); pasted=a?a.value:pasted; let o=null; try{ o=await read(pasted); }catch(e){ o=null; }
+      if(!o||o.v!==1||!Array.isArray(o.mons)||!o.mons.length){ sure=0; toast(t('bak.bad')); return; }
+      if(!sure&&st.onb){ sure=1; view(); return; } sure=0; pasted='';
+      const keep=st; if(!adopt(o)){ st=keep; toast(t('bak.bad')); return; } st.bak=Date.now(); save(); dirty=true; tab='quest'; begin(); toast(t('bak.done')); }
+  });
+  // ask the browser not to clear our storage, and remind once a week when there is progress to lose
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }).catch(()=>{}); }catch(e){}
+  setTimeout(()=>{ if(!st.onb||st.days.length<3||over.classList.contains('on')||fight) return; if(st.bak&&Date.now()-st.bak<7*864e5) return; if(st.bakNag===dayOf()) return; if(st.bakNag&&Date.now()-new Date(st.bakNag).getTime()<3*864e5) return; st.bakNag=dayOf(); save(); toast(t('bak.nag')); },6000);
+  return {make,read};
+})();
+
+// ---------- steps from outside the game: open the game with ?steps=8234 (today's total, e.g. from an iPhone Shortcut reading Apple Health)
+// Only the part that is not counted yet is added, so opening it twice a day never counts steps twice.
+Object.assign(LANGS.en,{
+  'hs.added':'{n} steps from your phone added.', 'hs.none':'Your {n} steps for today are already counted.', 'hs.first':'Finish the start of the game first, then use the shortcut again.',
+  'hs.open':'iPhone: steps with one tap', 'hs.title':'Steps with one tap (iPhone)',
+  'hs.sub':'An iPhone Shortcut can read your steps from Apple Health and open Titanhike with them. Only new steps are added, so you can tap it as often as you like.',
+  'hs.how':'Make it once in the Shortcuts app:', 'hs.s1':'New shortcut, add "Find Health Samples".', 'hs.s2':'Set it to: Type is Steps, Start Date is Today, Group By Day.',
+  'hs.s3':'Add "Open URLs" with this address, and put the Health Samples at the end:', 'hs.s4':'Name it "Titanhike" and add it to your home screen. Allow Health access the first time.',
+  'hs.link':'Got a link to the shortcut? Then just tap it and add it.'
+});
+Object.assign(LANGS.nl,{
+  'hs.added':'{n} stappen van je gsm toegevoegd.', 'hs.none':'Je {n} stappen van vandaag zijn al geteld.', 'hs.first':'Speel eerst het begin van het spel, gebruik daarna de opdracht opnieuw.',
+  'hs.open':'iPhone: stappen met één tik', 'hs.title':'Stappen met één tik (iPhone)',
+  'hs.sub':'Een iPhone-opdracht (Opdrachten-app) leest je stappen uit Gezondheid en opent Titanhike ermee. Alleen nieuwe stappen tellen, dus tik zo vaak je wilt.',
+  'hs.how':'Maak hem één keer in de app Opdrachten:', 'hs.s1':'Nieuwe opdracht, voeg "Zoek gezondheidsmetingen" toe.', 'hs.s2':'Stel in: Type is Stappen, Begindatum is Vandaag, Groepeer op Dag.',
+  'hs.s3':'Voeg "Open URL\'s" toe met dit adres, en zet de gezondheidsmetingen erachter:', 'hs.s4':'Noem hem "Titanhike" en zet hem op je beginscherm. Sta de eerste keer toegang tot Gezondheid toe.',
+  'hs.link':'Kreeg je een link naar de opdracht? Tik erop en voeg hem toe.'
+});
+const HS=(()=>{
+  // "8234", "8.234 stappen", "8,234 steps", "8234.0" -> 8234
+  function num(s){ const m=/[\d][\d.,\s  ]*/.exec(String(s||'')); if(!m) return NaN; let x=m[0].trim().replace(/[.,]\d{1,2}$/,''); x=x.replace(/[^\d]/g,''); return x?parseInt(x,10):NaN; }
+  const counted=()=>st.log.filter(l=>l.sport==='walk'&&dayOf(new Date(l.ts))===dayOf()).reduce((a,l)=>a+l.val,0);
+  function take(raw){ const n=num(raw); if(!(n>0)||n>100000) return; if(!st.onb||st.onb<2){ toast(t('hs.first')); return; }
+    const add=n-counted(); if(add<=0){ toast(t('hs.none',{n:fmt(n)})); return; }
+    if(fight||run||dig||drum) return; shut(); tab='move'; pick='walk'; when=0; logSport(add,true); }
+  const base=()=>location.origin+location.pathname;
+  function view(){ sheet(`<h2>${t('hs.title')}</h2><p class="soft">${t('hs.sub')}</p><p class="soft">${t('hs.link')}</p><h3 style="margin:8px 0 0">${t('hs.how')}</h3>
+    <ol style="text-align:left;margin:0;padding-left:22px;display:grid;gap:6px"><li>${t('hs.s1')}</li><li>${t('hs.s2')}</li><li>${t('hs.s3')}<br><code style="word-break:break-all;user-select:all">${base()}?steps=</code></li><li>${t('hs.s4')}</li></ol>
+    <button class="btn cut quiet" data-a="opts">${t('w.close')}</button>`,1); }
+  Object.assign(ACT,{ hsopen:()=>view() });
+  let raw=null; try{ const q=new URLSearchParams(location.search); raw=q.get('steps')||q.get('stappen'); if(raw!==null){ q.delete('steps'); q.delete('stappen'); const r=q.toString(); history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash); } }catch(e){}
+  if(raw!==null) setTimeout(()=>take(raw),400);
+  return {num,take};
+})();
+window.TH={ACT,BAK,HS,dayOf,get st(){ return st; }}; // for tests
 
 }</script></body></html>
