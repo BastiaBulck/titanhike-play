@@ -1284,7 +1284,7 @@ function sprite(id,stage=0,o={}){ const sk=skinOf(o), el=isElite(stage,o), key=[
   cache.set(key,c); return c; }
 
 // Rules, separate from the picture, so the same code also tests the balance.
-const TUNE = { hp:130, atk:8.5, k:1.18, idle:1.8, idleK:1.07, cost:12, costK:1.21, leg:.1, rc:140, rk:1.45, sx:4.5, ex:.3, dOff:4.6, dUp:.4 };
+const TUNE = { hp:130, atk:8.5, k:1.18, idle:1.8, idleK:1.07, cost:12, costK:1.21, leg:.1, rc:140, rk:1.45, sx:4.5, ez:.35, ezN:35, ex:.3, dOff:4.6, dUp:.4 };
 if(typeof process!=='undefined'&&process.env&&process.env.TUNE) Object.assign(TUNE,JSON.parse(process.env.TUNE));
 // TACTICS (Dec 2026). Titans charge their big blow for TELE seconds: a stun or sleep breaks it, a shield soaks it.
 // A hero set to hold (m.hold) keeps a full skill until an enemy starts charging. Enemy strength is fixed per room, so a loss comes from choices, not luck.
@@ -1372,7 +1372,9 @@ function allyStats(m,ctx,mod={}){ const f=FAM[m.fam], k=STAR_K[m.star||1]*(m.mst
 const powerOf = (m,ctx) => { const s=allyStats(m,ctx); return Math.round((s.hp*.25+s.atk*s.spd*6)*(1+(s.ch-1)*.4+(s.pow-1)*.4+s.mend*8)); };
 function rng(seed){ let s=(seed*9301+49297)%2147483646+1; return ()=>(s=s*16807%2147483647)/2147483647; }
 
-function foesFor(n,spire){ const r=rng(n*(spire?31:1)+7), k=Math.pow(TUNE.k,n), kinds=Object.keys(FOES), out=[], mk=(id,row,col,h=1,a=1,big)=>{ const f=FOES[id]; return { id, name:f.name, row, col, hp:Math.round(TUNE.hp*k*f.hp*h*(spire?2.5:1)), atk:TUNE.atk*k*f.atk*a*(spire?1.1:1), spd:f.spd*.8, big }; };
+// the first rooms are gentle: foes start at TUNE.ez of their strength and reach full strength at room TUNE.ezN
+const easeOf = n => n>=TUNE.ezN?1:TUNE.ez+(1-TUNE.ez)*Math.pow(n/TUNE.ezN,1.5);
+function foesFor(n,spire){ const r=rng(n*(spire?31:1)+7), k=Math.pow(TUNE.k,n)*(spire?1:easeOf(n)), kinds=Object.keys(FOES), out=[], mk=(id,row,col,h=1,a=1,big)=>{ const f=FOES[id]; return { id, name:f.name, row, col, hp:Math.round(TUNE.hp*k*f.hp*h*(spire?2.5:1)), atk:TUNE.atk*k*f.atk*a*(spire?1.1:1), spd:f.spd*.8, big }; };
   if(bossRoom(n)){ const b=FLOORS[floorOf(n)%3]; return [{ id:'boss', stage:floorOf(n)%3, name:spire?say('echo',{name:b.boss.split(' ')[0]},'Echo of '+b.boss.split(' ')[0]):b.boss, row:1, col:0, hp:Math.round(TUNE.hp*k*(spire?5*2.5:4.5*(1+.25*floorOf(n)))), atk:TUNE.atk*k*(spire?1.5*1.1:1.3), spd:.75, boss:true, shield:!spire }]; }
   const A=!spire&&AREA[floorOf(n)], i0=n%10; if(A){ const pool=Object.keys(A.pool).filter(k=>A.pool[k]<=i0), pick=()=>pool[Math.floor(r()*pool.length)], mk2=(kk,row,col,h=1,a=1,big)=>{ const f=KIN[kk]; return { id:f.spr, kin:kk, tag:f.tag, aim:f.aim, name:f.name, row, col, hp:Math.round(TUNE.hp*k*f.hp*h), atk:TUNE.atk*k*f.atk*a, spd:f.spd*.8, big }; };
     if(midRoom(n)){ out.push({...mk2(A.mid,1,0,2.2,1.1,true),shield:true}); out.push(mk2(pick(),0,1),mk2(pick(),2,1)); return out; }
@@ -1565,9 +1567,10 @@ function drawDungeon(ctx,W,H,t,floor,spire){ const q=ROOMS[floor%3], g=Math.roun
     for(const [a,b,s] of [[W*.02,g+6,1],[W*.95,g+8,1.1],[W*.3,g+1,.7]]) for(const [i,h] of [[-4,9],[0,15],[5,10]]) for(let y=0;y<h*s;y+=.5){ const w=(1-y/(h*s))*3*s; rr(x,q.l[1],a+i-w,b-y,w,.5); rr(x,q.l[0],a+i,b-y,w,.5); rr(x,q.l[2],a+i-w*.5,b-y,.5,.5); } }),0,0,W,H);
   if(spire) return; const f=ROOMS[floor%3].l; for(const a of [W*.06+8,W*.84+8]){ const y=g*.45; ctx.globalAlpha=.1+.03*Math.sin(t*6+a); ctx.fillStyle=f[1]; for(const r of [14,26,40]){ ctx.beginPath(); ctx.arc(a,y,r,0,7); ctx.fill(); } ctx.globalAlpha=1; const k=Math.floor(t*8)%3; rr(ctx,'#0c0c18',a-3,y+4,6,3); rr(ctx,f[0],a-3,y-2,6,6); rr(ctx,f[1],a-2,y-4-k,4,7+k); rr(ctx,f[2],a-1,y-1,2,4); } }
 
-// MUSIC AND SOUND: soft instruments made in code (music box, harp, flute, marimba, bells), so there is nothing to download.
+// MUSIC AND SOUND: instruments made in code (strings, piano, brass, choir, drums), so there is nothing to download.
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const CH={ maj:[0,4,7], min:[0,3,7] };
+// Titanhike soft sound engine (proposal). Everything is synthesised: no files, no licences.
 // Titanhike soft sound engine (proposal). Everything is synthesised: no files, no licences.
 const SND = (() => {
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -1617,12 +1620,14 @@ const SND = (() => {
   }
   function bar(C, n, tb) {
     const { ac, T, L, e, R, mel } = C, b = n % C.bars, root = T.chords[b], ch = [root, root + 2, root + 4];
-    if (L.pad) [0, 2, 4].forEach((k, j) => I.pad(ac, C.padBus, mtof(deg(T, root + k) + 12 * L.pad.oct), tb, 8 * e, (L.pad.v ?? 1) * (j ? .8 : 1)));
+    if (L.pad) [0, 2, 4].forEach((k, j) => I[L.pad.inst || 'pad'](ac, C.padBus, mtof(deg(T, root + k) + 12 * L.pad.oct), tb, 8 * e, (L.pad.v ?? 1) * (j ? .8 : 1)));
     if (L.drone && b % (L.drone.every || 1) === 0) I.drone(ac, C.padBus, mtof(deg(T, L.drone.fixed ? 0 : root) + 12 * L.drone.oct), tb, 8 * e * (L.drone.every || 1), L.drone.v ?? 1);
     if (L.bass) L.bass.p.split('').forEach((c, i) => { if (c === '.') return; const m = c === 'o' ? deg(T, root) + 12 : c === 'f' ? deg(T, root + 4) : deg(T, root); I[L.bass.inst || 'bass'](ac, C.bassBus, mtof(m + 12 * L.bass.oct), tb + i * e, e * (L.bass.len || 1.8), L.bass.v ?? 1); });
     if (L.arp) { const st = L.arp.step || 1; for (let i = 0; i < 8; i += st) { const k = L.arp.p[(i / st) % L.arp.p.length]; if (k === '.') continue; if (L.arp.prob && R() > L.arp.prob) continue; const idx = +k; const m = deg(T, ch[idx % 3] + 7 * Math.floor(idx / 3)) + 12 * L.arp.oct; I[L.arp.inst](ac, C.arpBus, mtof(m), tb + i * e, e * st, (L.arp.v ?? 1) * (i % 4 === 0 ? 1 : .75)); } }
+    if (L.ost) for (let i = 0; i < 16; i++) { const k = L.ost.p[i % L.ost.p.length]; if (k === '.') continue; const idx = +k; const m = deg(T, ch[idx % 3] + 7 * Math.floor(idx / 3)) + 12 * L.ost.oct; I[L.ost.inst](ac, C.arpBus, mtof(m), tb + i * e / 2, e / 2, (L.ost.v ?? 1) * (i % 4 === 0 ? 1 : .7)); }
+    if (L.stab) for (let i = 0; i < 16; i++) { const c = L.stab.p[i % L.stab.p.length]; if (c === '.') continue; [0, 2, 4].forEach(k => I[L.stab.inst](ac, C.arpBus, mtof(deg(T, root + k) + 12 * L.stab.oct), tb + i * e / 2, e * (c === 'X' ? 1.6 : .5), (L.stab.v ?? 1) * (c === 'X' ? 1 : .7))); }
     if (mel) for (let i = 0; i < 8; i++) { const nn = mel[(b * 8 + i) % mel.length]; if (!nn) continue; const f = mtof(deg(T, nn.d) + 12 * L.mel.oct); I[L.mel.inst](ac, C.melBus, f, tb + i * e, nn.len * e, L.mel.v ?? 1); if (L.mel.dbl) I[L.mel.dbl](ac, C.melBus, f, tb + i * e, nn.len * e, (L.mel.dv ?? .5)); }
-    if (L.dr) for (const k in L.dr) { const p = L.dr[k]; for (let i = 0; i < 16; i++) { const c = p[i % p.length]; if (c === '.') continue; if (c === '?' && R() > .45) continue; D[k](ac, C.drBus, tb + i * e / 2 + (k === 'shaker' ? (R() - .5) * .01 : 0), c === 'X' ? 1 : c === 'x' ? .6 : .4); } }
+    if (L.dr) for (const k in L.dr) { const p = L.dr[k]; for (let i = 0; i < 16; i++) { const c = p.length > 16 ? p[(b % (p.length / 16)) * 16 + i] : p[i % p.length]; if (c === '.') continue; if (c === '?' && R() > .45) continue; D[k](ac, C.drBus, tb + i * e / 2 + (k === 'shaker' ? (R() - .5) * .01 : 0), c === 'X' ? 1 : c === 'x' ? .6 : .4); } }
     if (L.drip) for (let i = 0; i < 3; i++) if (R() < L.drip) D.drip(ac, C.bus((R() - .5) * 1.4, 2), tb + R() * 8 * e, .7 + R() * .5);
     return 8 * e;
   }
@@ -1630,40 +1635,51 @@ const SND = (() => {
   return { I, D, track, setup, bar, mtof, deg, MODES, reverb, nz, noise };
 })();
 
-// 9 proposal tracks. Melodies: scale degrees per eighth note, 8 per bar.
-const TRACKS = {
-  thuis: { title: 'Thuis / kamp', trim: 1.15, bpm: 76, key: 60, mode: 'ion', chords: [0,5,3,4,0,5,1,4], wet: .4, seed: 3,
-    layers: { mel: { inst: 'musicbox', oct: 1, n: '4 - 2 - 4 - 7 -  5 - - 4 2 - - .  3 - 5 - 7 - 5 -  4 - - - . . 1 2  4 - 2 - 4 - 7 -  8 - 7 - 5 - 4 -  3 - 1 - 3 4 5 -  4 - - - - - . .' },
-      pad: { oct: 0, v: .8 }, bass: { p: 'X...f...', oct: -1, len: 3, v: .8 }, arp: { inst: 'harp', oct: 0, p: '.0.1.2.1', v: .5 }, dr: { shaker: '..x...x...x...x.' } } },
-  onderweg: { title: 'Onderweg (Greenreach)', trim: 0.9, bpm: 100, key: 55, mode: 'ion', chords: [0,4,5,3,0,4,3,4], wet: .3, seed: 4,
-    layers: { mel: { inst: 'pluck', oct: 1, n: '0 . 2 4 - 2 4 .  4 - 5 4 2 - 1 .  2 - 4 - 7 - 6 5  4 - - 2 3 - . .  0 . 2 4 - 2 4 .  8 - 7 8 9 - 8 .  5 - 4 - 3 - 2 -  1 - - - . . . .', dbl: 'marimba', dv: .4 },
-      pad: { oct: 0, v: .6 }, bass: { p: 'X..f.X..', oct: -1, v: .9 }, arp: { inst: 'marimba', oct: 1, p: '0.12.10.', v: .35 },
-      dr: { kick: 'X.......x.......', shaker: 'x.x.x.x.x.x.x.x.', hand: '......x.......?.' } } },
-  whisperwood: { title: 'Whisperwood (bos)', trim: 0.75, bpm: 72, key: 62, mode: 'dor', chords: [0,3,0,6,0,3,2,6], wet: .5, rev: 3.2, seed: 7,
-    layers: { mel: { inst: 'flute', oct: 1, n: '4 - - - 3 4 5 -  4 - - - 2 - - .  0 - 2 - 4 - 7 -  6 - - - 5 4 . .  4 - - - 3 4 5 -  7 - - 6 5 - 4 -  2 - 4 - 3 - 2 -  1 - - - - - . .' },
-      pad: { oct: 0, v: .7 }, arp: { inst: 'harp', oct: 0, p: '0124', step: 2, v: .6 }, bass: { p: 'X.......', oct: -1, len: 6, v: .7 }, dr: { hand: 'x.......?...x...' } } },
-  frostspine: { title: 'Frostspine (ijs)', trim: 1.55, bpm: 60, key: 57, mode: 'aeo', chords: [0,5,2,6,0,5,3,4], wet: .6, rev: 4, seed: 11,
-    layers: { mel: { inst: 'bell', oct: 1, n: '4 - - - 2 - - -  4 - - - 7 - - -  6 - - - 4 - 2 -  1 - - - - - . .  4 - - - 2 - 4 -  9 - - - 7 - - -  3 - 5 - 7 - - -  6 - - - 4 - . .', v: .9 },
-      pad: { oct: 0, v: .6 }, arp: { inst: 'glass', oct: 2, p: '0213', prob: .6, v: .8 }, bass: { p: 'X.......', oct: -1, len: 7, v: .5 } } },
-  starfall: { title: 'Starfall Heights (sterren)', trim: 0.99, bpm: 88, key: 62, mode: 'lyd', chords: [0,1,0,1,5,4,0,1], wet: .5, rev: 3.5, seed: 13,
-    layers: { mel: { inst: 'bell', oct: 1, n: '4 - 2 - 4 - 6 -  5 - - - 3 - - .  4 - 2 - 4 - 7 -  8 - - - 5 - - .  7 - 5 - 2 - 0 -  4 - - - 6 - - -  4 - 2 - 4 - 6 -  5 - - - - - . .', v: .8, dbl: 'musicbox', dv: .4 },
-      pad: { oct: 0, v: .8 }, arp: { inst: 'glass', oct: 2, p: '01230123', v: .9 }, bass: { p: 'X...X...', oct: -1, len: 3, v: .6 }, dr: { kick: 'x...............', shaker: '..?...?...?...?.' } } },
-  quarry: { title: 'Sunken Quarry (groeve)', trim: 1.32, bpm: 92, key: 62, mode: 'aeo', chords: [0,0,5,6,0,0,3,4], wet: .3, seed: 17,
-    layers: { mel: { inst: 'marimba', oct: 1, n: '0 . 2 . 4 3 2 .  4 . . 7 - 6 4 .  5 - 4 - 2 - 0 .  6 - - 4 - - . .  0 . 2 . 4 3 2 .  7 . 6 . 4 . 2 .  3 - 5 - 7 - 5 .  4 - - - 1 - . .', v: 1.1 },
-      bass: { p: 'X.f.X.o.', oct: -1, inst: 'pluck', len: 1.2, v: 1 }, pad: { oct: 0, v: .4 },
-      dr: { hand: 'X..x..x.X..x.?x.', shaker: '.x.x.x.x.x.x.x.x', kick: 'x.......x.......' } } },
-  vault: { title: 'Drowned Vault (onder water)', trim: 1.33, bpm: 64, key: 53, mode: 'aeo', chords: [0,5,3,4,0,5,3,4], wet: .7, rev: 4.5, seed: 19,
-    layers: { mel: { inst: 'harp', oct: 1, n: '4 - - - - - 2 -  4 - - - 7 - - -  5 - - - 3 - 2 -  1 - - - - - . .  4 - - 5 4 - 2 -  0 - - - 2 - 4 -  3 - - - 5 - 7 -  6 - - - - - . .', v: 1.1 },
-      pad: { oct: 0, v: 1 }, bass: { p: 'X...X...', oct: -1, len: 3.5, v: .6 }, drip: .7 } },
-  ash: { title: 'Ash Throne (vuur)', trim: 0.89, bpm: 96, key: 52, mode: 'phr', chords: [0,1,0,1,0,6,5,1], wet: .35, seed: 23,
-    layers: { mel: { inst: 'flute', oct: 1, n: '. . . . 0 - 1 -  2 - - - 1 - 0 -  . . . . 4 - 3 -  2 - - - 1 - - .  0 - 1 - 2 - 4 -  5 - 4 - 2 - 1 -  4 - 2 - 0 - - -  1 - - - - - . .', v: .9 },
-      drone: { oct: 0, fixed: 1, every: 8, v: .5 }, pad: { oct: 0, v: .5 }, bass: { p: 'X.X.XoX.', oct: 0, inst: 'pluck', len: 1, v: .6 },
-      dr: { taiko: 'X.......x...x...', hand: '....x.......x.?.' } } },
-  titan: { title: 'Titaan-gevecht', trim: 0.82, bpm: 120, key: 57, mode: 'aeo', chords: [0,5,2,6,0,5,3,4], wet: .3, seed: 29,
-    layers: { mel: { inst: 'pluck', oct: 1, n: '4 . 4 . 2 3 4 .  7 - - 5 4 - 2 .  4 . 4 . 2 3 4 .  6 - - 4 1 - - .  7 . 7 . 9 8 7 .  9 - - 7 5 - 4 .  5 - 3 - 7 - 5 -  6 - 4 - 1 - - .', v: 1.1, dbl: 'flute', dv: .5 },
-      pad: { oct: 0, v: .7 }, bass: { p: 'XoXoXoXo', oct: -1, len: .9, v: .9 }, arp: { inst: 'marimba', oct: 1, p: '01210121', v: .3 },
-      dr: { taiko: 'X.......X.......', kick: '....x.......x.x.', snare: '....X.......X...', shaker: 'x.x.x.x.x.x.x.x.' } } },
-};
+// Richer, more grown-up instruments: strings, staccato strings, brass, felt piano, choir, heavier drums.
+(() => { const { I, D, mtof, nz } = SND;
+  const o = (ac, type, f, t, end, to, det = 0) => { const x = ac.createOscillator(); x.type = type; x.frequency.value = f; x.detune.value = det; x.connect(to); x.start(t); x.stop(end); return x; };
+  const vib = (ac, oscs, f, t, end, depth = .004, rate = 5.5, delay = .3) => { const l = ac.createOscillator(), g = ac.createGain(); l.frequency.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(f * depth, t + delay + .3); l.connect(g); oscs.forEach(x => g.connect(x.frequency)); l.start(t); l.stop(end); };
+  I.strings = (ac, to, f, t, d, v = 1) => { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(5000, 900 + f * 3); lp.Q.value = .4; lp.connect(to); const g = ac.createGain(); g.connect(lp);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.032 * v, t + Math.min(.45, d * .3)); g.gain.setValueAtTime(.032 * v, t + Math.max(.1, d - .05)); g.gain.linearRampToValueAtTime(0, t + d + .45);
+    const end = t + d + .5, xs = [-11, 0, 10].map(c => o(ac, 'sawtooth', f, t, end, g, c)); vib(ac, xs, f, t, end); };
+  I.stac = (ac, to, f, t, d, v = 1) => { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 2), t + .12); lp.connect(to);
+    const g = ac.createGain(); g.connect(lp); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06 * v, t + .006); g.gain.setTargetAtTime(0, t + .03, .05); [-7, 7].forEach(c => o(ac, 'sawtooth', f, t, t + .3, g, c)); };
+  I.brass = (ac, to, f, t, d, v = 1) => { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2; lp.frequency.setValueAtTime(250, t); lp.frequency.linearRampToValueAtTime(Math.min(4000, f * 7), t + .07); lp.frequency.setTargetAtTime(Math.min(2600, f * 4), t + .08, .15); lp.connect(to);
+    const g = ac.createGain(); g.connect(lp); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075 * v, t + .05); g.gain.setTargetAtTime(.055 * v, t + .06, .1); g.gain.setValueAtTime(.055 * v, t + Math.max(.08, d - .05)); g.gain.linearRampToValueAtTime(0, t + d + .18);
+    const end = t + d + .25, xs = [o(ac, 'sawtooth', f, t, end, g, -5), o(ac, 'sawtooth', f, t, end, g, 6), o(ac, 'square', f / 2, t, end, g)]; vib(ac, xs, f, t, end, .003, 5, .4); };
+  I.piano = (ac, to, f, t, d, v = 1) => { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(to);
+    [[1, .13, 2.8], [2, .045, 1.3], [3, .02, .7], [4, .01, .35]].forEach(([m, a, dc]) => { const g = ac.createGain(); g.connect(lp); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * v, t + .008); g.gain.setTargetAtTime(0, t + .01, dc / 3.5); g.gain.setTargetAtTime(0, t + Math.max(d, .3), .12); o(ac, 'sine', f * m, t, t + dc + .4, g, m === 1 ? 3 : 0); if (m === 1) { const g2 = ac.createGain(); g2.gain.value = .5; g2.connect(lp); g.connect(g2); } });
+    nz(ac, lp, t, .03, 'lowpass', 1800, .03 * v); };
+  I.choir = (ac, to, f, t, d, v = 1) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22 * v, t + Math.min(.7, d * .4)); g.gain.setValueAtTime(.22 * v, t + Math.max(.1, d - .1)); g.gain.linearRampToValueAtTime(0, t + d + .7);
+    [[650, 5, 1], [1080, 7, .6], [2650, 9, .15]].forEach(([fq, q, a]) => { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; const ga = ac.createGain(); ga.gain.value = a; g.connect(b).connect(ga).connect(to); });
+    const end = t + d + .8, xs = [-14, -4, 6, 15].map(c => o(ac, 'sawtooth', f, t, end, g, c)); vib(ac, xs, f, t, end, .005, 4.8, .5); };
+  I.cello = (ac, to, f, t, d, v = 1) => I.strings(ac, to, f, t, d, v * 1.3);
+  D.tom = (ac, to, t, v = 1) => { const x = ac.createOscillator(), g = ac.createGain(); x.frequency.setValueAtTime(150, t); x.frequency.exponentialRampToValueAtTime(80, t + .25); g.gain.setValueAtTime(.3 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); x.connect(g).connect(to); x.start(t); x.stop(t + .42); nz(ac, to, t, .05, 'lowpass', 1200, .07 * v); };
+  D.crash = (ac, to, t, v = 1) => { nz(ac, to, t, 2.2, 'highpass', 4500, .07 * v); nz(ac, to, t, .4, 'bandpass', 3000, .04 * v); };
+  D.boom = (ac, to, t, v = 1) => { const x = ac.createOscillator(), g = ac.createGain(); x.frequency.setValueAtTime(70, t); x.frequency.exponentialRampToValueAtTime(32, t + .7); g.gain.setValueAtTime(.5 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + 1); x.connect(g).connect(to); x.start(t); x.stop(t + 1.05); };
+  D.snare2 = (ac, to, t, v = 1) => { nz(ac, to, t, .22, 'bandpass', 2200, .16 * v); nz(ac, to, t, .08, 'lowpass', 900, .1 * v); const x = ac.createOscillator(), g = ac.createGain(); x.frequency.setValueAtTime(220, t); x.frequency.exponentialRampToValueAtTime(160, t + .06); g.gain.setValueAtTime(.12 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); x.connect(g).connect(to); x.start(t); x.stop(t + .14); };
+  D.hat = (ac, to, t, v = 1) => nz(ac, to, t, .035, 'highpass', 8000, .03 * v);
+})();
+
+const TRACKS = {};
+// Grown-up direction: strings, piano, brass, choir, real fight drums.
+Object.assign(TRACKS, {
+  kamp: { title: 'Kamp (thuis)', trim: 0.86, bpm: 78, key: 62, mode: 'aeo', chords: [0,5,2,6,0,5,3,4], wet: .45, rev: 3, seed: 31,
+    layers: { mel: { inst: 'piano', oct: 0, n: '4 - - 3 2 - 0 -  2 - - - 0 - . .  4 - - 5 4 - 2 -  1 - - - 0 1 2 .  4 - - 3 2 - 0 -  7 - - 6 5 - 4 -  3 - 4 - 5 - 3 -  1 - - - - - . .', v: 1.1 },
+      pad: { inst: 'strings', oct: -1, v: .9 }, arp: { inst: 'piano', oct: -1, p: '.0.1.2.1', v: .45 }, bass: { p: 'X.......', oct: -2, len: 7, v: .8 } } },
+  tocht: { title: 'Onderweg', trim: 1.24, bpm: 96, key: 57, mode: 'dor', chords: [0,3,0,3,5,6,0,4], wet: .35, seed: 37,
+    layers: { mel: { inst: 'strings', oct: 1, n: '4 - - - 3 4 5 -  5 - 4 - 3 - 4 -  4 - - - 2 - 0 -  1 - - - 3 - . .  7 - 4 - 2 - 0 -  6 - - 5 4 - 3 -  4 - - - 7 - 9 -  8 - - - - - . .', v: 1.2 },
+      ost: { inst: 'pluck', oct: 0, p: '0..1..2.0..1..2.', v: .6 }, pad: { inst: 'strings', oct: -1, v: .5 }, bass: { p: 'X...X.f.', oct: -1, v: .8 },
+      dr: { hand: 'X..x..x.X..x.?x.', hat: 'x.x.x.x.x.x.x.x.', tom: '................................................x.......x.x.x.x.' } } },
+  gevecht: { title: 'Gevecht', trim: 1.0, bpm: 132, key: 50, mode: 'aeo', chords: [0,0,5,6,0,0,3,4], wet: .25, seed: 41,
+    layers: { mel: { inst: 'brass', oct: 1, n: '0 - - - 0 1 2 -  4 - - - 2 - 0 -  5 - - 4 2 - 0 -  6 - - - 1 - 4 -  7 - - - 6 5 4 -  4 - 2 - 0 - 1 -  3 - - - 5 - 7 -  4 - - - 1 - - .', v: 1.4, dbl: 'strings', dv: .9 },
+      ost: { inst: 'stac', oct: 0, p: '0102010201020102', v: 1.4 }, stab: { inst: 'brass', oct: 0, p: 'X.....x.........', v: .5 }, bass: { p: 'XXXXXXXX', oct: -1, len: .8, v: .35 },
+      dr: { taiko: 'x...x.x.x...x.x.', kick: '................', snare2: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tom: '........................................................................................................................x.x.x.xx', crash: 'X...............................................................................................................................' } } },
+  titaan: { title: 'Titaan', trim: 1.02, bpm: 140, key: 52, mode: 'phr', chords: [0,1,0,1,5,6,0,1], wet: .35, rev: 3.2, seed: 43,
+    layers: { mel: { inst: 'brass', oct: 1, n: '0 - - - - - 1 -  2 - - - 1 - 0 -  4 - - - 3 - 2 -  1 - - - - - . .  5 - - - 4 - 2 -  6 - - - 5 - 3 -  7 - - 8 7 - 4 -  8 - - - - - . .', v: 1.5, dbl: 'choir', dv: .6 },
+      pad: { inst: 'choir', oct: 0, v: .6 }, ost: { inst: 'stac', oct: 0, p: '0003000300030003', v: 1.4 }, bass: { p: 'X.X.X.X.', oct: -1, len: 1, v: .4 },
+      dr: { boom: '?...............', taiko: 'x.x.x...x.x.x...', snare2: '........X.......', hat: '..x...x...x...x.', tom: '................................................................................................................xxx.x.x.X.X.XXXX', crash: 'X...............................................................................................................................' } } },
+});
 
 // short effects, same engine. (ac, out, t)
 const SFX = (() => { const { I, D, mtof, nz, reverb } = SND;
@@ -1686,15 +1702,38 @@ const SFX = (() => { const { I, D, mtof, nz, reverb } = SND;
     spreuk(ac, out, t) { const r = room(ac, out, .35); [79, 84, 88].forEach((m, i) => I.glass(ac, r, mtof(m), t + i * .06, .2, 1.2)); },
     heal(ac, out, t) { const r = room(ac, out, .35); I.harp(ac, r, mtof(76), t, .2, .6); I.harp(ac, r, mtof(83), t + .08, .2, .5); },
     mis(ac, out, t) { const r = room(ac, out, .15); D.hand(ac, r, t, .35); },
-    evo(ac, out, t, L = 3) { const r = room(ac, out, .4, 2.4); sweep(ac, r, t, L, 300, 3500, .07, 'bandpass', 3); for (let i = 0; i < 6; i++) I.glass(ac, r, mtof(72 + i * 2), t + L * (i / 6), .2, .6 + i * .1); SFX.winst(ac, out, t + L); },
+    evo(ac, out, t, L = 3) { const r = room(ac, out, .4, 2.4); sweep(ac, r, t, L, 300, 3500, .07, 'bandpass', 3); for (let i = 0; i < 6; i++) I.glass(ac, r, mtof(72 + i * 2), t + L * (i / 6), .2, .6 + i * .1); SFX.levelup2(ac, out, t + L); },
     verlies(ac, out, t) { const r = room(ac, out, .45, 2.4); [[76, 0], [72, .22], [69, .44], [67, .7]].forEach(([m, d]) => I.harp(ac, r, mtof(m), t + d, .4, .9)); [57, 60, 64].forEach(m => I.pad(ac, r, mtof(m), t + .6, 1.2, .8)); },
   }; })();
 
-const SFX_TRIM={tik:3.98,aanval:1.3,ei:.75,kist:.81,kritiek:1.24,levelup:.79,munten:1.12,titan_opladen:1.72,titan_slag:1.64,verlies:1.19,winst:.6,spreuk:1,heal:.9,mis:1.5,evo:.7};
+// Punchier effects for fights and loot.
+(() => { const { I, D, mtof, nz, reverb } = SND;
+  const room = (ac, out, w = .25, s = 1.4) => { const d = ac.createGain(); d.connect(out); const g = ac.createGain(); g.gain.value = w; d.connect(g).connect(reverb(ac, s)).connect(out); return d; };
+  const sweep = (ac, to, t, len, f0, f1, gain, type = 'bandpass', q = 1.5) => { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = SND.noise(ac); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + len * .5); g.gain.linearRampToValueAtTime(0, t + len); b.connect(f).connect(g).connect(to); b.start(t, Math.random()); b.stop(t + len + .05); };
+  const metal = (ac, to, t, f, v, dec = .5) => [1, 1.47, 2.09, 2.56, 3.38].forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(.05 * v / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0005, t + dec / (1 + i * .4)); o.connect(g).connect(to); o.start(t); o.stop(t + dec + .05); });
+  const thump = (ac, to, t, v = 1, f0 = 140, f1 = 45, len = .25) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(.45 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + len + .1); o.connect(g).connect(to); o.start(t); o.stop(t + len + .12); };
+  Object.assign(SFX, {
+    zwaard(ac, out, t) { const r = room(ac, out, .15); sweep(ac, r, t, .13, 1500, 7000, .35, 'highpass', .8); sweep(ac, r, t, .1, 600, 2500, .2); },
+    treffer(ac, out, t) { const r = room(ac, out, .15); sweep(ac, r, t, .1, 1200, 6000, .25, 'highpass', .8); thump(ac, r, t + .08, .8); nz(ac, r, t + .08, .09, 'bandpass', 900, .3); nz(ac, r, t + .08, .05, 'highpass', 3000, .12); },
+    kritiek2(ac, out, t) { const r = room(ac, out, .3, 1.8); sweep(ac, r, t, .12, 1500, 8000, .3, 'highpass', .8); thump(ac, r, t + .1, 1.2, 160, 38, .35); nz(ac, r, t + .1, .15, 'bandpass', 800, .4); metal(ac, r, t + .1, 1400, 1.2, .5); D.crash(ac, r, t + .1, .6); },
+    blok(ac, out, t) { const r = room(ac, out, .25); metal(ac, r, t, 520, 1.6, .7); thump(ac, r, t, .5, 200, 90, .12); },
+    munt2(ac, out, t) { const r = room(ac, out, .2, 1); metal(ac, r, t, 2350, .9, .35); metal(ac, r, t + .06, 2790, .7, .45); },
+    buit(ac, out, t) { const r = room(ac, out, .3, 1.6); sweep(ac, r, t, .35, 800, 6000, .08, 'bandpass', 4); [76, 83, 88].forEach((m, i) => I.glass(ac, r, mtof(m), t + .08 + i * .05, .2, 1)); metal(ac, r, t + .2, 3100, .4, .3); },
+    kist2(ac, out, t) { const r = room(ac, out, .3, 1.8); thump(ac, r, t, .7, 110, 60, .2); nz(ac, r, t + .04, .03, 'bandpass', 2500, .25);
+      const o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t + .1); o.frequency.linearRampToValueAtTime(120, t + .45); b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 6; g.gain.setValueAtTime(0, t + .1); g.gain.linearRampToValueAtTime(.08, t + .2); g.gain.linearRampToValueAtTime(0, t + .45); o.connect(b).connect(g).connect(r); o.start(t + .1); o.stop(t + .5);
+      for (let i = 0; i < 6; i++) metal(ac, r, t + .45 + i * .05 + Math.random() * .03, 2200 + Math.random() * 900, .6, .3); I.brass(ac, r, mtof(62), t + .5, .4, .5); I.brass(ac, r, mtof(69), t + .5, .4, .5); },
+    levelup2(ac, out, t) { const r = room(ac, out, .4, 2.2); [[62, 0], [66, .1], [69, .2]].forEach(([m, d]) => I.brass(ac, r, mtof(m), t + d, .25, .8)); [62, 66, 69, 74].forEach(m => I.brass(ac, r, mtof(m), t + .32, .9, .7)); [74, 78, 81].forEach(m => I.strings(ac, r, mtof(m), t + .32, .9, 1)); D.crash(ac, r, t + .32, .4); },
+    opladen2(ac, out, t) { const r = room(ac, out, .35, 2.5); const L = 2.4; sweep(ac, r, t, L, 100, 1500, .16, 'lowpass', 2); [40, 47, 52].forEach(m => I.choir(ac, r, mtof(m + 12), t + .2, L - .3, .9)); for (let i = 0; i < 8; i++) D.taiko(ac, r, t + L * (1 - Math.pow(.75, i + 1)), .3 + i * .1); },
+    slag2(ac, out, t) { const r = room(ac, out, .4, 2.6); D.boom(ac, r, t, 1.3); thump(ac, r, t, 1.3, 120, 30, .5); nz(ac, r, t, .9, 'lowpass', 500, .4); nz(ac, r, t + .05, 1.2, 'bandpass', 1500, .08); D.crash(ac, r, t, 1); },
+    winst2(ac, out, t) { const r = room(ac, out, .4, 2.2); [[62, 0, .14], [62, .15, .1], [62, .26, .1], [66, .38, .2], [69, .6, .9]].forEach(([m, d, l]) => { I.brass(ac, r, mtof(m), t + d, l, .9); }); [57, 62, 66].forEach(m => I.strings(ac, r, mtof(m), t + .6, 1, 1)); D.taiko(ac, r, t + .6, .8); D.crash(ac, r, t + .6, .5); },
+    verlies2(ac, out, t) { const r = room(ac, out, .45, 2.6); [[57, 0], [55, .35], [53, .7], [52, 1.05]].forEach(([m, d]) => I.strings(ac, r, mtof(m), t + d, .5, 1.3)); [45, 48, 52].forEach(m => I.strings(ac, r, mtof(m), t + 1.05, 1.2, 1)); D.boom(ac, r, t + 1.05, .5); },
+  }); })();
+
+const SFX_TRIM={tik:3.98,ei:.75,spreuk:1,heal:.9,mis:1.5,evo:.7,zwaard:.54,treffer:.79,kritiek2:.83,blok:2.92,munt2:3.27,buit:1.93,kist2:2.02,levelup2:.8,opladen2:.54,slag2:.88,winst2:.91,verlies2:1.53};
 
 // The player: soft live music (scheduled bar by bar) and effects, each with its own volume.
-// 'home' is a playlist (Thuis, Onderweg, Whisperwood, Frostspine, Starfall); every piece rests 20 s after a few rounds.
-const HOME=['thuis','onderweg','whisperwood','frostspine','starfall'];
+// 'home' is a playlist (Kamp, Onderweg); every piece rests 20 s after a few rounds.
+const HOME=['kamp','tocht'];
 const Music={ on:null, C:null, bus:null, timer:0, next:0, n:0, loops:0, rest:0, pl:0, mv:null, fv:null,
   outs(ac){ if(!this.mv||this.mv.context!==ac){ const c=ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=3; c.connect(ac.destination); this.mv=ac.createGain(); this.mv.connect(c); this.fv=ac.createGain(); this.fv.connect(c); } this.level(); },
   level(){ if(!this.mv) return; const k=v=>Math.pow(Math.max(0,Math.min(100,v))/100,1.5)*2; const t=this.mv.context.currentTime; this.mv.gain.setTargetAtTime(k(volM()),t,.05); this.fv.gain.setTargetAtTime(k(volS()),t,.03); },
@@ -1703,7 +1742,7 @@ const Music={ on:null, C:null, bus:null, timer:0, next:0, n:0, loops:0, rest:0, 
   play(name){ if(this.on===name) return; this.stop(); if(!name) return; const ac=audio(); if(!ac) return; this.outs(ac); this.on=name;
     const bus=ac.createGain(); bus.gain.setValueAtTime(0,ac.currentTime); bus.gain.linearRampToValueAtTime(1,ac.currentTime+1.5); bus.connect(this.mv); this.bus=bus;
     if(name==='home') this.pl=(this.pl+1)%HOME.length; this.start(ac,name==='home'?HOME[this.pl]:name); this.next=ac.currentTime+.1; this.rest=0;
-    const max=name==='home'?2:name==='titan'?99:3;
+    const max=name==='home'?2:name==='titaan'?99:3;
     this.timer=setInterval(()=>{ if(ac.state!=='running') return; const now=ac.currentTime; if(this.next<now-1) this.next=now+.05;
       while(this.next<now+1.2){ if(this.rest){ if(now+1.2<this.rest) return; this.rest=0; this.next=Math.max(this.next,now+.05); if(this.on==='home'){ const old=this.C.out; setTimeout(()=>old.disconnect(),8000); this.pl=(this.pl+1)%HOME.length; this.start(ac,HOME[this.pl]); } }
         this.next+=SND.bar(this.C,this.n++,this.next); if(this.n%this.C.bars===0&&++this.loops>=max){ this.loops=0; this.rest=this.next+20; this.next=this.rest; } } },250); },
@@ -1780,8 +1819,8 @@ const misPay=()=>Math.round(rate()*20+10);
 // ---------- sound
 let ac; function audio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume(); return ac; }catch(e){ return null; } }
 const volM=()=>st.mute||!st.music?0:(st.vm??30), volS=()=>st.mute?0:(st.vs??50);
-function tune(){ if(!ac||!volM()||document.hidden||drum) return Music.stop(); const area=r=>['quarry','vault','ash'][floorOf(r)%3]; Music.play(fight?(fight.s.u.some(u=>u.boss)?'titan':fight.s.spire?'starfall':area(fight.room)):run?(run.kind==='spire'?'starfall':area(Math.max(0,(run.floor||1)-1))):dig?'frostspine':'home'); }
-function snd(k){ if(!volS()) return; Music.fx({tap:'tik',hit:'aanval',crit:'kritiek',coin:'munten',chest:'kist',lvl:'levelup',cast:'spreuk',charge:'titan_opladen',slam:'titan_slag',win:'winst',lose:'verlies',egg:'ei',heal:'heal',miss:'mis',dig:'mis'}[k]||k); }
+function tune(){ if(!ac||!volM()||document.hidden||drum) return Music.stop(); Music.play(fight?(fight.s.u.some(u=>u.boss)?'titaan':'gevecht'):run?'gevecht':dig?'tocht':'home'); }
+function snd(k){ if(!volS()) return; Music.fx({tap:'tik',hit:Math.random()<.5?'zwaard':'treffer',crit:'kritiek2',coin:'munt2',chest:'kist2',loot:'buit',block:'blok',lvl:'levelup2',cast:'spreuk',charge:'opladen2',slam:'slag2',win:'winst2',lose:'verlies2',egg:'ei',heal:'heal',miss:'mis',dig:'mis'}[k]||k); }
 function muteIcon(){ const b=$('#mut'); if(!b) return; b.setAttribute('aria-pressed',st.mute?'true':'false'); b.innerHTML=`<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 6h3l4-3h1v10H9L5 10H2z"/>${st.mute?'<path fill="#ff9a8a" d="M11 5h1v1h1v1h1v-2h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1v-1h-1v1h-1v1h-1v-1h1v-1h1V8h-1V7h-1V6h1z"/>':'<path fill="currentColor" d="M12 5h1v1h1v4h-1v1h-1v-1h1V6h-1z"/>'}</svg>`; }
 let tt; function toast(s){ const e=$('#toast'); e.textContent=s; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2600); }
 
@@ -1864,7 +1903,7 @@ const dropCard=d=>d?`<div class="relic cut">${img(icon(d.id),'px pop')}<div><h3>
 function drop(where){ const d=rollRelic(st,where); if(d&&!d.dup){ const m=team().find(x=>!x.relic); if(m) m.relic=d.id; } return d; }
 function startFight(room,train){ const t=team(); if(!t.length){ toast(TT('team.first')); return; } run=null; fight={id:Date.now(),s:new Fight(t,st,room,kracht(),Date.now()%99991),room,train,acc:0,end:0}; fx=[]; shown={}; warm(); st.fights++; snd('cast'); render(); panel.scrollTop=0; }
 function endFight(){ const {s,room,train}=fight, win=s.over==='win'; if(run) return run.kind==='delve'?endRoom(s,win):endFloor(s,win); const k=kracht(), hard=bossRoom(room)||midRoom(room), boss=bossRoom(room); let d=null, egg=null; fight=null;
-  let E=null; if(win){ E=earn(rate()*(train?6:boss?120:hard?45:15)+8); st.mis.win++; st.wins++; d=drop(train?'train':boss?'titan':'room'); if(!train){ st.cleared++; const was=st.deep; st.deep=Math.max(st.deep,st.cleared); if(boss) st.titans[floorOf(room)%3]=1; if((midRoom(room)||bossRoom(room))&&was===room){ const f=['kei','rol','dommel','plons','mos'].find(x=>!st.mons.some(m=>m.fam===x)&&!st.eggs.includes(x)); if(f){ st.eggs.unshift(f); st.meter['x'+f]=1; egg=f; } } if(was<4&&st.deep>=4) setTimeout(()=>toast(t('team.four')),300); } snd('win'); } else snd('lose'); save(); render(); if(win&&train&&!d){ cheer(E); return; }
+  let E=null; if(win){ E=earn(rate()*(train?6:boss?120:hard?45:15)+8); st.mis.win++; st.wins++; d=drop(train?'train':boss?'titan':'room'); if(d) setTimeout(()=>snd('loot'),1100); if(!train){ st.cleared++; const was=st.deep; st.deep=Math.max(st.deep,st.cleared); if(boss) st.titans[floorOf(room)%3]=1; if((midRoom(room)||bossRoom(room))&&was===room){ const f=['kei','rol','dommel','plons','mos'].find(x=>!st.mons.some(m=>m.fam===x)&&!st.eggs.includes(x)); if(f){ st.eggs.unshift(f); st.meter['x'+f]=1; egg=f; } } if(was<4&&st.deep>=4) setTimeout(()=>toast(t('team.four')),300); } snd('win'); } else snd('lose'); save(); render(); if(win&&train&&!d){ cheer(E); return; }
   const big=s.u.find(u=>u.side===1), pic=win?'':img(url(big.id,big.stage||0),'px hero').replace('hero"',big.boss?'hero" style="width:240px;height:208px"':'hero"');
   const w=Math.floor(waiting()), tips=[]; if(!win){ const c0=winChance(room); const cw=hard&&k<100?winChance(room,100):0; if(boss&&!s.broke){ const stn=team().find(m=>['kei','dommel'].includes(FAM[m.fam].base||m.fam)); tips.push(stn?t('lose.whyHold',{name:FLOORS[floorOf(room)%3].boss.split(' ')[0],hero:nameOf(stn)}):t('lose.whyStun')); } tips.push(t(hard&&k<100&&cw>=.5?'lose.whyWard':c0<.4?'lose.whyWeak':'lose.whyLuck',{n:Math.round(c0*100)})); if(misReady()) tips.push(t('lose.collect')); if(w>rate()*60) tips.push(t('lose.chest',{n:num(w)})); const e=emptyTip(); if(e) tips.push(e); if(hard&&k<100) tips.push(t('lose.ward',{p:Math.round((1-(boss?SHIELD:GATE_WARD))*(100-k))})); if(!tips.length) tips.push(t(left()?'lose.adv':'lose.rest')); } const tip=tips.slice(0,3).join(' '), go=misReady()||w>rate()*60?['goquest',t('lose.goCollect')]:hard&&k<100?['gomove',t('lose.goMove')]:['goquest',t('w.backRoad')];
   sheet(win?`<h2>${boss?t('win.fallen',{name:big.name}):t('w.victory')}</h2>${prize(E)}${dropCard(d)}${egg?`<div class="relic cut">${img(url('ei-'+egg)).replace('class="px"','class="px" style="width:72px;height:68px;margin:-14px -12px"')}<div><h3>${t('win.egg')}</h3><p class="soft">${t('win.eggSub')}</p></div></div>`:''}${boss?`<p>${t('win.way',{name:depthName(st.cleared)})}</p>`:''}${egg?`<button class="btn cut big" data-a="hatch">${t('win.hatch')}</button>`:''}<button class="btn cut big fight" data-a="${train?'shut':'again'}">${t(train?'win.nice':'win.next')}</button>${train?'':`<button class="btn cut quiet" data-a="shut">${t('w.backRoad')}</button>`}`:`<h2>${t('lose.wins',{name:big.name})}</h2>${pic}<p>${tip}</p><button class="btn cut big" data-a="${go[0]}">${go[1]}</button><button class="btn cut quiet" data-a="goteam">${t('lose.team')}</button>`); }
@@ -2013,7 +2052,7 @@ function drawFight(dt){ const F=fight, s=F.s; if(!s.over){ F.acc+=dt*speed; whil
       if(s.focus&&s.focus.i===u.i) txt('▼',p.x,by-(u.chg>0?24:6)+Math.sin(T*6)*2,'#ffd23f',12);
       if(u.stun>0) txt('z z',p.x+8,p.y-h-5+Math.sin(T*5)*2,'#fff',10); } ctx.globalAlpha=1; }
   ctx.restore(); if(s.over==='win'&&F.end>.1) txt(t('w.victory'),W/2,H*.3,'#ffd23f',22); viewFight(); }
-function show(e){ const s=fight.s; if(e.k==='tele'||e.k==='break'){ const b=s.u[e.k==='tele'?e.a:e.b], p=pos(b); if(e.k==='break'){ s.broke=1; shake=.3; snd('slam'); } else snd('charge'); fx.push({k:'num',s:t(e.k==='tele'?'fx.charge':'fx.break'),x:p.x,y:p.y-140,vx:0,vy:-14,t:0,l:1.4,c:e.k==='tele'?'#ff9f1c':'#ffd23f',z:15}); return; } if(e.k==='focus') return; if(e.k==='say'){ const b=s.u[e.b]; if(!b) return; const p=pos(b); fx.push({k:'num',s:t('fx.'+e.s),x:p.x,y:p.y-(b.boss?140:60),vx:0,vy:-14,t:0,l:1.2,c:{heal:'#7dffa0',ward:'#8fd8ff',gulp:'#ff9f1c',free:'#ffd23f',call:'#ff9f1c'}[e.s]||'#fff',z:14}); if(e.s==='gulp'){ shake=.25; snd('cast'); } return; } if(e.k==='hit'){ const b=s.u[e.b], p=pos(b); (shown[e.a]=shown[e.a]||{l:0,f:0,d:0}).l=1; (shown[e.b]=shown[e.b]||{l:0,f:0,d:0}).f=b.boss?(e.kind?.07:0):.08; const sv=shown[e.b], nk=T-(sv.nt||-9)<.35?(sv.nk||0)+1:0; sv.nt=T; sv.nk=nk; fx.push({k:'num',s:num(e.d),x:p.x+(nk%2?1:-1)*Math.min(3,nk)*7+(Math.random()-.5)*(b.boss?40:6),y:p.y-(b.boss?44+Math.random()*34:34)-Math.min(4,nk)*9,vx:0,vy:-32,t:0,l:.7,c:b.side?(e.kind?'#ffd23f':'#fff'):'#ff9a8a',z:e.kind?15:11}); if(!calm) fx.push({k:'slash',x:p.x,y:p.y-(b.boss?46:22),r:e.kind?17:b.boss?16:11,d:b.side?1:-1,vx:0,vy:0,t:0,l:.16,c:{fire:'#ffc04a',bolt:'#ffec6a',rock:'#e6f1f6',slam:'#ff8f8f'}[e.kind]||'#ffffff'}); const C={fire:'#ffab35',bolt:'#ffe14d',rock:'#cfcae0',slam:'#ff8f8f'}[e.kind]||'#fff'; for(let i=0;i<(e.kind?9:3);i++) fx.push({k:'dot',c:C,x:p.x,y:p.y-22,vx:(Math.random()-.5)*110,vy:(Math.random()-.7)*90,t:0,l:.35}); if(e.kind){ shake=.18; snd('crit'); } else if(Math.random()<.5) snd('hit'); }
+function show(e){ const s=fight.s; if(e.k==='tele'||e.k==='break'){ const b=s.u[e.k==='tele'?e.a:e.b], p=pos(b); if(e.k==='break'){ s.broke=1; shake=.3; snd('slam'); } else snd('charge'); fx.push({k:'num',s:t(e.k==='tele'?'fx.charge':'fx.break'),x:p.x,y:p.y-140,vx:0,vy:-14,t:0,l:1.4,c:e.k==='tele'?'#ff9f1c':'#ffd23f',z:15}); return; } if(e.k==='focus') return; if(e.k==='say'){ const b=s.u[e.b]; if(!b) return; const p=pos(b); fx.push({k:'num',s:t('fx.'+e.s),x:p.x,y:p.y-(b.boss?140:60),vx:0,vy:-14,t:0,l:1.2,c:{heal:'#7dffa0',ward:'#8fd8ff',gulp:'#ff9f1c',free:'#ffd23f',call:'#ff9f1c'}[e.s]||'#fff',z:14}); if(e.s==='gulp'){ shake=.25; snd('cast'); } else if(e.s==='ward') snd('block'); return; } if(e.k==='hit'){ const b=s.u[e.b], p=pos(b); (shown[e.a]=shown[e.a]||{l:0,f:0,d:0}).l=1; (shown[e.b]=shown[e.b]||{l:0,f:0,d:0}).f=b.boss?(e.kind?.07:0):.08; const sv=shown[e.b], nk=T-(sv.nt||-9)<.35?(sv.nk||0)+1:0; sv.nt=T; sv.nk=nk; fx.push({k:'num',s:num(e.d),x:p.x+(nk%2?1:-1)*Math.min(3,nk)*7+(Math.random()-.5)*(b.boss?40:6),y:p.y-(b.boss?44+Math.random()*34:34)-Math.min(4,nk)*9,vx:0,vy:-32,t:0,l:.7,c:b.side?(e.kind?'#ffd23f':'#fff'):'#ff9a8a',z:e.kind?15:11}); if(!calm) fx.push({k:'slash',x:p.x,y:p.y-(b.boss?46:22),r:e.kind?17:b.boss?16:11,d:b.side?1:-1,vx:0,vy:0,t:0,l:.16,c:{fire:'#ffc04a',bolt:'#ffec6a',rock:'#e6f1f6',slam:'#ff8f8f'}[e.kind]||'#ffffff'}); const C={fire:'#ffab35',bolt:'#ffe14d',rock:'#cfcae0',slam:'#ff8f8f'}[e.kind]||'#fff'; for(let i=0;i<(e.kind?9:3);i++) fx.push({k:'dot',c:C,x:p.x,y:p.y-22,vx:(Math.random()-.5)*110,vy:(Math.random()-.7)*90,t:0,l:.35}); if(e.kind){ shake=.18; snd('crit'); } else if(Math.random()<.5) snd('hit'); }
   else if(e.k==='cast'&&e.name){ const p=pos(s.u[e.a]); fx.push({k:'num',s:e.name,x:Math.max(34,Math.min(W-34,p.x)),y:p.y-(s.u[e.a].boss?100:54),vx:0,vy:-14,t:0,l:1.1,c:e.manual?'#ffd23f':'#d8fff0',z:12}); if(s.u[e.a].boss) shake=.4; }
   else if(e.k==='heal'){ const p=pos(s.u[e.b]); fx.push({k:'num',s:'+'+num(e.d),x:p.x,y:p.y-30,vx:0,vy:-28,t:0,l:.8,c:'#9cf58a',z:11}); snd('heal'); } else if(e.k==='shield'){ const p=pos(s.u[e.b]); for(let i=0;i<8;i++) fx.push({k:'dot',c:'#a9e070',x:p.x+Math.cos(i*.8)*16,y:p.y-16+Math.sin(i*.8)*16,vx:0,vy:-14,t:0,l:.5}); }
   else if(e.k==='die'){ const p=pos(s.u[e.b]); for(let i=0;i<12;i++) fx.push({k:i%3?'dot':'coin',c:'#fff',x:p.x,y:p.y-14,vx:(Math.random()-.5)*120,vy:-Math.random()*100,t:0,l:.6}); } }
