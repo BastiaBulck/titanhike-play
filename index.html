@@ -198,6 +198,10 @@ function lookOf(D,L){ return {...D, armor:D.armor.map(()=>L.a), arms:D.arms.map(
 const TRIM={Ember:PR.gold,Storm:['#1a1e2a','#4a5266','#8a94aa','#c8d0de','#ffffff'],Wildwood:['#2a1a0e','#6a4a26','#a88250','#d8bc88','#f6ecd0'],Tide:['#2a3440','#6a7a8a','#a8b8c4','#dce8ee','#ffffff'],Iron:['#2a0e06','#6a2a10','#a8521e','#d88a46','#f6c48a'],Dusk:['#1e1a2e','#4e4a6e','#8e88b0','#cac4e4','#ffffff']};
 // Body builds: slim, standard, heavy. tw torso half-width, ar arm radius, leg leg width, sp extra foot spread.
 const BUILD={slim:{tw:-1,ar:-.3,leg:-.3,sp:-.5},std:{tw:0,ar:0,leg:0,sp:0},heavy:{tw:3.6,ar:1.2,leg:1.1,sp:2}};
+// A gripping fist (knuckles, thumb over the handle) instead of a round blob. Light from the upper left.
+// Hair light: a broken "angel ring" of short dashes on the skull curve plus two darker lock lines (no dotted stitches).
+function hairShine(q,X,hy,H){ for(const [x,y,k] of [[-9,-7,3],[-8,-8,3],[-7,-9,4],[-6,-9,3],[-2,-11,3],[-1,-11,4],[0,-11,4],[1,-11,4],[2,-11,3],[6,-10,3],[7,-9,3]]) q.set(X+x,hy+y,H[k]); for(const [x,y] of [[-4,-9],[-4,-8],[-5,-7],[4,-10],[4,-9],[5,-8]]) q.set(X+x,hy+y,H[1]); }
+function fist(q,x,y,R,big){ const X=Math.round(x)-3, Y=Math.round(y)-2, rows=big?['.LLMM.','LMdMdD','MMMDDD','.MDDD.']:['.LMM.','LMdMD','MMDDD','.MDD.']; rows.forEach((r,j)=>[...r].forEach((c,i)=>{ if(c!=='.') q.set(X+i,Y+j,{L:R[3],M:R[2],D:R[1],d:R[1]}[c]); })); }
 const RANKS=['Recruit','Veteran','Legend','Master'];
 const HEROES={
   ember:{ name:'Ruvo', names:['Ember Recruit','Ember Veteran','Ember Legend','Living Flame'], faction:'Ember', el:'fire', female:false, hairStyle:'spiky', ears:'wolf', tail:'fox', weapon:'sword',
@@ -255,7 +259,7 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
   const PS=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9.6,hip:65,ar:3.1},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:11.4,hip:64,ar:3.6}];
   // Elite sits between Veteran and Legend: in-between body, Legend colours, a short cape and no chest gem yet.
   const P=EL?{hy:36,rx:12.8,ry:12.1,ty:48,th:16,tw:10.5,hip:64,ar:3.35}:PS[s];
-  const BD=BUILD[D.build||'std'], TW=P.tw-(fem?1:0)+BD.tw, AR=P.ar-(fem?.3:0)+BD.ar, cx=40, hy=P.hy+up, ty=P.ty+up, by=ty+P.th-2;
+  const BD=BUILD[D.build||'std'], TW=P.tw-(fem?1:0)+BD.tw, AR=P.ar-(fem?.3:0)+BD.ar, cx=40, WT=TW-(BD.tw>2?1.2:fem?2.4:1.9), hy=P.hy+up, ty=P.ty+up, by=ty+P.th-2;
   const A=M?E.body:D.armor[s], ARM=M?E.body:(D.arms[s]||D.skin), LEG=M?E.body:D.legs[s], BOOT=M?E.body:D.boots[s], GL=M?E.body:D.gloves, H=D.hair[s], SK=D.skin, CAPE=M?E.cape:D.cape, T=M?E.glow:(D.lookTrim||TRIM[D.faction]||D.trim);
   const OUT=D.outfit||'armor', HAND=OUT==='armor'||M?GL:D.skin, ARM2=OUT==='vest'?D.skin:OUT==='armor'||M?ARM:A;
   // long hair falls behind the shoulders
@@ -286,13 +290,13 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
   // back arm
   const bsx=cx-TW+1, bsy=ty+3; g.part(q=>{ q.limb(bsx,bsy,bsx-4,bsy+7,AR,AR,OUT==='vest'?ARM2:A).limb(bsx-4,bsy+7,bsx-3,bsy+P.th-1,AR,AR-.2,ARM2); q.ball(bsx-3,bsy+P.th,AR+(OUT==='armor'?.6:.2),AR+(OUT==='armor'?.4:.1),HAND); });
   // torso
-  if(OUT==='vest'&&!M) g.part(q=>{ q.poly([[cx-TW,ty],[cx+TW,ty],[cx+TW-1,by+1],[cx-TW+1,by+1]],D.skin); q.poly([[cx-TW,ty],[cx-1,ty],[cx-3,by+1],[cx-TW+1,by+1]],A); q.poly([[cx+3,ty],[cx+TW,ty],[cx+TW-1,by+1],[cx+5,by+1]],A); for(let i=2;i<P.th-2;i+=3) q.set(cx+1,ty+i,D.skin[2]); });
-  else g.part(q=>{ q.poly([[cx-TW,ty],[cx+TW,ty],[cx+TW-1,by+1],[cx-TW+1,by+1]],A);
+  if(OUT==='vest'&&!M) g.part(q=>{ q.poly([[cx-TW+1,ty],[cx+TW-1,ty],[cx+TW,ty+2],[cx+TW,ty+Math.round(P.th*.4)],[cx+WT,by+1],[cx-WT,by+1],[cx-TW,ty+Math.round(P.th*.4)],[cx-TW,ty+2]],D.skin); q.poly([[cx-TW,ty],[cx-1,ty],[cx-3,by+1],[cx-TW+1,by+1]],A); q.poly([[cx+3,ty],[cx+TW,ty],[cx+TW-1,by+1],[cx+5,by+1]],A); for(let i=2;i<P.th-2;i+=3) q.set(cx+1,ty+i,D.skin[2]); });
+  else g.part(q=>{ q.poly([[cx-TW+1,ty],[cx+TW-1,ty],[cx+TW,ty+2],[cx+TW,ty+Math.round(P.th*.4)],[cx+WT,by+1],[cx-WT,by+1],[cx-TW,ty+Math.round(P.th*.4)],[cx-TW,ty+2]],A);
     if(!s){ for(let i=0;i<P.th-1;i++) q.set(Math.round(cx-TW+2+i*1.1),ty+i,A[1]).set(Math.round(cx-TW+3+i*1.1),ty+i,A[4]); q.set(cx+3,ty+4,T[3]).set(cx+4,ty+4,T[3]); }
     else { for(let x=cx-TW+1;x<cx+TW;x++) q.set(x,ty+2,T[3]); for(let i=3;i<P.th-2;i++) q.set(cx,ty+i,A[1]); for(const [a,b] of [[-5,5],[-4,6],[-5,6],[-6,7]]) q.set(cx+a,ty+b,A[4]); }
     if(EL){ for(const [a,b,k] of [[0,-2,3],[-1,-1,2],[0,-1,4],[1,-1,3],[-2,0,2],[-1,0,3],[0,0,4],[1,0,3],[2,0,2],[-1,1,2],[0,1,3],[1,1,2],[0,2,1]]) q.set(cx+a,ty+8+b,E.glow[k]); } // Elite crest: a small element diamond
     if(s===2&&!EL){ q.ball(cx+.5,ty+8,2.8,3.2,M?E.glow:D.gem); q.set(cx-1,ty+6,'#ffffff'); } });
-  g.part(q=>{ q.box(cx-TW+1,by,TW*2-1,3,M?E.body:PR.leather,{flat:2}); q.box(cx-2,by,5,3,T); });
+  g.part(q=>{ q.box(Math.round(cx-WT),by,Math.round(WT*2)+1,3,M?E.body:PR.leather,{flat:2}); q.box(cx-2,by,5,3,T); });
   if(s&&OUT==='armor') g.part(q=>{ if(fem) q.poly([[cx-TW+1,by+3],[cx+TW-1,by+3],[cx+TW+1,by+9],[cx-TW-1,by+9]],CAPE); q.poly([[cx-3,by+3],[cx+4,by+3],[cx+4,by+(s===2?13:10)],[cx+.5,by+(s===2?15:12)],[cx-3,by+(s===2?13:10)]],CAPE); if(fem) for(let x=cx-TW;x<=cx+TW;x++) q.set(x,by+9,T[3]); });
   // neck
   g.part(q=>q.box(cx-2,hy+P.ry-3,5,ty-(hy+P.ry-3)+1,SK,{flat:2}));
@@ -327,7 +331,7 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
       q.ball(hx-ca*back,hyy-sa*back,1.6,1.6,T); });
     if(s){ const n=s===1?3:5; for(let k=0;k<n;k++){ const d=len*.45+k*(len*.5/n); E.weaponFx(g,Math.round(hx+ca*d-nx*2),Math.round(hyy+sa*d-ny*2),s,f,k); } } }
   // front arm, fist on the grip
-  g.part(q=>{ const fx=cx+TW-1, ex=fx+3, ey=ty+P.th*.55; q.limb(fx,ty+3,ex,ey,AR,AR,OUT==='vest'?ARM2:A).limb(ex,ey,hx-.5,hyy+.5,AR,AR-.2,ARM2); if(s&&OUT==='armor') q.set(ex,ey-1,T[3]).set(ex+1,ey-1,T[3]); q.ball(hx,hyy,AR+(OUT==='armor'?.5:.2),AR+(OUT==='armor'?.3:.1),HAND); q.set(Math.round(hx)+1,Math.round(hyy)-1,HAND[0]).set(Math.round(hx)+1,Math.round(hyy)+1,HAND[0]); });
+  g.part(q=>{ const fx=cx+TW-1, ex=fx+3, ey=ty+P.th*.55; q.limb(fx,ty+3,ex,ey,AR,AR,OUT==='vest'?ARM2:A).limb(ex,ey,hx-.5,hyy+.5,AR,AR-.2,ARM2); if(s&&OUT==='armor') q.set(ex,ey-1,T[3]).set(ex+1,ey-1,T[3]); fist(q,hx,hyy,HAND,OUT==='armor'); });
   // shoulder plates
   const pad=(x,y,r,front)=>g.part(q=>{ q.ball(x,y,r,r*.78,M?E.body:s?A:PR.iron);  if(s===2) for(const k of front?[-1,3]:[-3,1]) q.poly([[x+k-1.6,y-r*.45],[x+k+1.6,y-r*.45],[x+k+(front?1.5:-1.5),y-r-5]],fem?D.gem:T); });
   if(OUT==='armor'){ if(s) pad(cx-TW+1,ty+1,[0,4.3,5.6][s]-(fem?.6:0),0); pad(cx+TW-1,ty+1,[3.4,4.6,5.8][s]-(fem?.6:0),1); }
@@ -348,7 +352,7 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
     if(D.ears==='bat') g.part(q=>{ q.poly([[X-7,hy-7],[X-15,hy-9-14*z],[X-10,hy-15],[X-2,hy-11]],C); }); }
   if(D.ears==='horns') g.part(q=>{ const C=D.earC, z=[.75,.9,1.1][s]; q.limb(X-5,hy-9,X-9-5*z,hy-15-5*z,2.3,1.6,C).limb(X-9-5*z,hy-15-5*z,X-16-6*z,hy-14-5*z,1.6,.6,C); });
   g.part(q=>{ q.ball(X+1.5,hy+2.5,rx-2.3,ry-2.6,SK); q.poly([[X-6,hy+5],[X+11,hy+5],[X+6,hy+ry-1.2],[X+2,hy+ry],[X-3,hy+ry-2]],SK,{top:false}); });
-  if(D.beard&&s) g.part(q=>q.poly([[X-6,hy+9],[X+10,hy+9],[X+9,hy+ry],[X+3,hy+ry+2],[X-2,hy+ry+1],[X-6,hy+ry-2]],[H[1],H[2],H[3],H[4],H[4]])); // a short, lighter beard keeps the face readable
+  if(D.beard&&s&&false) g.part(q=>q.poly([[X-6,hy+9],[X+10,hy+9],[X+9,hy+ry],[X+3,hy+ry+2],[X-2,hy+ry+1],[X-6,hy+ry-2]],[H[1],H[2],H[3],H[4],H[4]])); // a short, lighter beard keeps the face readable
   if(D.ears==='wolf') g.part(q=>{ q.poly([[X+3,hy-10],[X+9,hy-22],[X+11,hy-7]],D.earC); q.poly([[X+5,hy-10],[X+8,hy-17],[X+9,hy-9]],D.inner,{flat:1}); });
   { const C=D.earC, I=D.inner, z=[.75,.88,1.05][s];
     if(D.ears==='cat'||D.ears==='owl') g.part(q=>{ q.poly([[X+3,hy-10],[X+9,hy-19],[X+11,hy-7]],C); if(D.ears==='cat') q.poly([[X+5,hy-10],[X+8,hy-15],[X+9,hy-9]],I,{flat:1}); else for(let i=0;i<3;i++) q.set(X+6+i,hy-12+i*2,C[4]); });
@@ -360,8 +364,8 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
     if(D.ears==='bat') g.part(q=>{ q.poly([[X+3,hy-10],[X+11,hy-10-14*z],[X+13,hy-12],[X+11,hy-7]],C); q.poly([[X+5,hy-10],[X+10,hy-8-11*z],[X+10,hy-9]],I,{flat:1}); }); }
   if(D.ears==='horns') g.part(q=>{ const C=D.earC, z=[.75,.9,1.1][s]; q.limb(X+4,hy-10,X+7+3*z,hy-17-5*z,2,1.3,C).limb(X+7+3*z,hy-17-5*z,X+4+2*z,hy-21-6*z,1.3,.5,C); });
   // bangs
-  if(D.hairStyle==='spiky'||D.hairStyle==='short') g.part(q=>{ q.poly([[X-12,hy],[X-11,hy-9],[X-4,hy-13],[X+6,hy-12],[X+12,hy-6],[X+12,hy+1],[X+9,hy-2],[X+8,hy+2],[X+5,hy-3],[X+3,hy+1],[X,hy-4],[X-2,hy+2],[X-5,hy-3],[X-7,hy+3],[X-9,hy-1]],H); if(s===2&&!M&&D.el==='fire') for(const k of [-8,-2,4,9]) q.poly([[X+k-2.5,hy-10],[X+k+2.5,hy-10],[X+k+(k>0?3:-2),hy-18-(k===-2?3:0)]],PR.hot); });
-  else g.part(q=>{ q.poly([[X-13,hy+3],[X-11,hy-9],[X-3,hy-13],[X+7,hy-12],[X+13,hy-5],[X+12,hy+2],[X+8,hy-3],[X+3,hy-5],[X-2,hy-4],[X-6,hy-1],[X-9,hy+5]],H); for(let i=0;i<6;i++) q.set(X-7+i*2,hy-9+(i%2),H[4]); if(s===2&&!M) q.ball(X+9,hy-6,2,2,D.gem); });
+  if(D.hairStyle==='spiky'||D.hairStyle==='short') g.part(q=>{ q.poly([[X-12,hy],[X-11,hy-9],[X-4,hy-13],[X+6,hy-12],[X+12,hy-6],[X+12,hy+1],[X+9,hy-2],[X+8,hy+2],[X+5,hy-3],[X+3,hy+1],[X,hy-4],[X-2,hy+2],[X-5,hy-3],[X-7,hy+3],[X-9,hy-1]],H); hairShine(q,X,hy,H); if(s===2&&!M&&D.el==='fire') for(const k of [-8,-2,4,9]) q.poly([[X+k-2.5,hy-10],[X+k+2.5,hy-10],[X+k+(k>0?3:-2),hy-18-(k===-2?3:0)]],PR.hot); });
+  else g.part(q=>{ q.poly([[X-13,hy+3],[X-11,hy-9],[X-3,hy-13],[X+7,hy-12],[X+13,hy-5],[X+12,hy+2],[X+8,hy-3],[X+3,hy-5],[X-2,hy-4],[X-6,hy-1],[X-9,hy+5]],H); hairShine(q,X,hy,H); if(s===2&&!M) q.ball(X+9,hy-6,2,2,D.gem); });
   // eyes
   const EC=D.eyes[s], ey=hy+5, K={k:INK,w:'#ffffff',d:EC[0],m:EC[1],o:EC[2],s:'#f6ece4'};
   if(blink){ for(let i=0;i<6;i++) g.set(X-7+i,ey+1,INK); for(let i=0;i<4;i++) g.set(X+5+i,ey+1,INK); if(fem){ g.set(X-8,ey,INK); g.set(X+9,ey,INK); } }
