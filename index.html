@@ -428,6 +428,14 @@ const PXA='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 function pxlPx(id,S,t,o){ const P=typeof PXL!=='undefined'&&PXL[id]; if(!P) return null; const k=S===1&&o.elite?'e':String(Math.min(3,S)), F=P[k]; if(!F) return null;
   const up=o.still?0:o.walk?(Math.floor(t*10)%2):(Math.sin(t*Math.PI*2)>.3?1:0), g=new PG(96,96), [pal,str]=F;
   for(let k=0,i=0;k<str.length;){ let ch=str[k], n=1; if(ch==='.'){ ch=str[k+1]; n=PXA.indexOf(str[k+2]); k+=3; } else k++; const j=PXA.indexOf(ch); for(let m=0;m<n;m++,i++) if(j>0){ const y=Math.floor(i/96)-up; if(y>=0) g.c[y*96+i%96]=pal[j-1]; } }
+  if(o.look==='gold'){ // gouden held: warme goudtint, gouden rand en fonkeling
+    const G=['#54300e','#a8661a','#dc9a24','#f9c83e','#fff2a6'], hx=c=>[1,3,5].map(k=>parseInt(c.substr(k,2),16)), to=v=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+    const c0=g.c.slice();
+    for(let i=0;i<c0.length;i++) if(c0[i]){ const v=hx(c0[i]), L=(.3*v[0]+.59*v[1]+.11*v[2])/255, gv=hx(G[Math.min(4,Math.floor(L*5))]); g.c[i]=to(v.map((x,k)=>x*.62+gv[k]*.38)); }
+    for(let y=0;y<96;y++) for(let x=0;x<96;x++){ const i=y*96+x; if(c0[i]) continue; if((x>0&&c0[i-1])||(x<95&&c0[i+1])||(y>0&&c0[i-96])||(y<95&&c0[i+96])) g.c[i]='#f9c83e'; }
+    const ph=Math.floor((t||0)*4)%3, SP=[[24,30],[70,40],[30,70],[66,22]];
+    SP.forEach(([x,y],k)=>{ if((k+ph)%3===0) return; g.c[y*96+x]='#fff2a6'; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if(!c0[(y+dy)*96+x+dx]) g.c[(y+dy)*96+x+dx]='#f9c83e'; });
+  }
   return g; }
 function heroPx(id,S,t=0,o={}){ { const q=pxlPx(id,S,t,o); if(q) return q; } const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES[id],LOOKS[o.look]):HEROES[id], E=ELEMENT[D.el], M=S===3, EL=!!o.elite&&S===1, s=EL?2:Math.min(2,S), f=o.still?0:Math.floor(t*10)%4, g=new PG(96,96), up=o.still?0:o.walk?(Math.floor(t*10)%2):(Math.sin(t*Math.PI*2)>.3?1:0), blink=!o.still&&(t%3.2)<.12, fem=D.female;
   const PS=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9.6,hip:65,ar:3.1},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:11.4,hip:64,ar:3.6}];
