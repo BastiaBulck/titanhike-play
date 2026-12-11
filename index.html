@@ -251,8 +251,10 @@ const HEROES={
     armor:[PAL.night,PAL.night,PAL.night], arms:[PR.skin,PAL.night,PAL.night], legs:[PR.cloth,PAL.night,PAL.night], boots:[PR.leather,PAL.plum,PAL.plum], gloves:PAL.plum,
     cape:PAL.night, trim:['#2a2a3a','#6a6a8a','#a8a8c4','#dcdcee','#ffffff'], gem:['#1a0a3a','#4a1a8a','#8a4ae0','#c89aff','#ffffff'], eyes:[['#5a3a06','#c8901a','#ffd040'],['#5a3a06','#c8901a','#ffd040'],['#8a4ae0','#c89aff','#ffffff']], brow:'#141a28' },
 };
-function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES[id],LOOKS[o.look]):HEROES[id], E=ELEMENT[D.el], M=S===3, s=Math.min(2,S), f=o.still?0:Math.floor(t*10)%4, g=new PG(96,96), up=o.still?0:o.walk?(Math.floor(t*10)%2):(Math.sin(t*Math.PI*2)>.3?1:0), blink=!o.still&&(t%3.2)<.12, fem=D.female;
-  const P=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9.6,hip:65,ar:3.1},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:11.4,hip:64,ar:3.6}][s];
+function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES[id],LOOKS[o.look]):HEROES[id], E=ELEMENT[D.el], M=S===3, EL=!!o.elite&&S===1, s=EL?2:Math.min(2,S), f=o.still?0:Math.floor(t*10)%4, g=new PG(96,96), up=o.still?0:o.walk?(Math.floor(t*10)%2):(Math.sin(t*Math.PI*2)>.3?1:0), blink=!o.still&&(t%3.2)<.12, fem=D.female;
+  const PS=[{hy:41,rx:13.5,ry:12.8,ty:53,th:13,tw:8,hip:66,ar:2.7},{hy:38,rx:13,ry:12.3,ty:50,th:15,tw:9.6,hip:65,ar:3.1},{hy:35,rx:12.6,ry:12,ty:47,th:17,tw:11.4,hip:64,ar:3.6}];
+  // Elite sits between Veteran and Legend: in-between body, Legend colours, a short cape and no chest gem yet.
+  const P=EL?{hy:36,rx:12.8,ry:12.1,ty:48,th:16,tw:10.5,hip:64,ar:3.35}:PS[s];
   const BD=BUILD[D.build||'std'], TW=P.tw-(fem?1:0)+BD.tw, AR=P.ar-(fem?.3:0)+BD.ar, cx=40, hy=P.hy+up, ty=P.ty+up, by=ty+P.th-2;
   const A=M?E.body:D.armor[s], ARM=M?E.body:(D.arms[s]||D.skin), LEG=M?E.body:D.legs[s], BOOT=M?E.body:D.boots[s], GL=M?E.body:D.gloves, H=D.hair[s], SK=D.skin, CAPE=M?E.cape:D.cape, T=M?E.glow:(D.lookTrim||TRIM[D.faction]||D.trim);
   const OUT=D.outfit||'armor', HAND=OUT==='armor'||M?GL:D.skin, ARM2=OUT==='vest'?D.skin:OUT==='armor'||M?ARM:A;
@@ -272,7 +274,7 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
   if(D.tail==='fish'||D.tail==='shark') g.part(q=>{ const C=D.tailC, r=[2.6,3,3.4][s]; q.limb(cx-4,P.hip,cx-12,P.hip+8,r,r*.75,C).limb(cx-12,P.hip+8,cx-17,P.hip+7,r*.75,r*.5,C);
     if(D.tail==='fish') q.poly([[cx-16,P.hip+6],[cx-23,P.hip],[cx-21,P.hip+7],[cx-24,P.hip+14],[cx-16,P.hip+10]],D.inner); else q.poly([[cx-16,P.hip+5],[cx-22,P.hip-2],[cx-20,P.hip+7],[cx-23,P.hip+13],[cx-16,P.hip+9]],C); });
   // cape
-  if(s) g.part(q=>q.poly(s===1?[[cx-8,ty],[cx+5,ty],[cx+8,by+10],[cx+2,by+14],[cx-4,by+10],[cx-10,by+15],[cx-14,by+8]]:[[cx-9,ty-1],[cx+6,ty-1],[cx+12,92],[cx+6,88],[cx+1,93],[cx-5,87],[cx-11,93],[cx-15,86],[cx-18,90],[cx-17,74]],CAPE));
+  if(s) g.part(q=>q.poly(s===1||EL?[[cx-8,ty],[cx+5,ty],[cx+8,by+10],[cx+2,by+14],[cx-4,by+10],[cx-10,by+15],[cx-14,by+8]]:[[cx-9,ty-1],[cx+6,ty-1],[cx+12,92],[cx+6,88],[cx+1,93],[cx-5,87],[cx-11,93],[cx-15,86],[cx-18,90],[cx-17,74]],CAPE));
   // legs
   const wk=o.walk&&!o.still?[[3,-3],[0,0],[-3,3],[0,0]][f]:[0,0], lift=o.walk&&!o.still?[[0,1],[0,0],[1,0],[0,0]][f]:[0,0];
   if(OUT==='robe'){ for(const d of [-1,1]) g.part(q=>{ const j=d<0?0:1, x1=cx+d*((fem?5.5:6.5)+BD.sp)+wk[j]*.6; q.box(Math.round(x1-3),86-lift[j]*2,7,6,BOOT,{k:1}); q.ball(x1+(d>0?3.5:1.5),90-lift[j]*2,2.6,2,BOOT); });
@@ -288,7 +290,8 @@ function heroPx(id,S,t=0,o={}){ const D=o.look&&LOOKS[o.look]&&S<3?lookOf(HEROES
   else g.part(q=>{ q.poly([[cx-TW,ty],[cx+TW,ty],[cx+TW-1,by+1],[cx-TW+1,by+1]],A);
     if(!s){ for(let i=0;i<P.th-1;i++) q.set(Math.round(cx-TW+2+i*1.1),ty+i,A[1]).set(Math.round(cx-TW+3+i*1.1),ty+i,A[4]); q.set(cx+3,ty+4,T[3]).set(cx+4,ty+4,T[3]); }
     else { for(let x=cx-TW+1;x<cx+TW;x++) q.set(x,ty+2,T[3]); for(let i=3;i<P.th-2;i++) q.set(cx,ty+i,A[1]); for(const [a,b] of [[-5,5],[-4,6],[-5,6],[-6,7]]) q.set(cx+a,ty+b,A[4]); }
-    if(s===2){ q.ball(cx+.5,ty+8,2.8,3.2,M?E.glow:D.gem); q.set(cx-1,ty+6,'#ffffff'); } });
+    if(EL){ for(const [a,b,k] of [[0,-2,3],[-1,-1,2],[0,-1,4],[1,-1,3],[-2,0,2],[-1,0,3],[0,0,4],[1,0,3],[2,0,2],[-1,1,2],[0,1,3],[1,1,2],[0,2,1]]) q.set(cx+a,ty+8+b,E.glow[k]); } // Elite crest: a small element diamond
+    if(s===2&&!EL){ q.ball(cx+.5,ty+8,2.8,3.2,M?E.glow:D.gem); q.set(cx-1,ty+6,'#ffffff'); } });
   g.part(q=>{ q.box(cx-TW+1,by,TW*2-1,3,M?E.body:PR.leather,{flat:2}); q.box(cx-2,by,5,3,T); });
   if(s&&OUT==='armor') g.part(q=>{ if(fem) q.poly([[cx-TW+1,by+3],[cx+TW-1,by+3],[cx+TW+1,by+9],[cx-TW-1,by+9]],CAPE); q.poly([[cx-3,by+3],[cx+4,by+3],[cx+4,by+(s===2?13:10)],[cx+.5,by+(s===2?15:12)],[cx-3,by+(s===2?13:10)]],CAPE); if(fem) for(let x=cx-TW;x<=cx+TW;x++) q.set(x,by+9,T[3]); });
   // neck
@@ -629,7 +632,7 @@ const LANGS = { en: {
   'days':'Mon|Tue|Wed|Thu|Fri|Sat|Sun',
   // ranks, roles, units, sports
   'rank.0':'Common', 'rank.1':'Rare', 'rank.2':'Epic', 'rank.3':'Legendary',
-  'star.0':'Recruit', 'star.1':'Veteran', 'star.2':'Legend', 'star.3':'Master', 'star.master':'★ Master',
+  'star.0':'Recruit', 'star.e':'Elite', 'star.1':'Veteran', 'star.2':'Legend', 'star.3':'Master', 'star.master':'★ Master',
   'role.Guardian':'Guardian', 'role.Striker':'Striker', 'role.Healer':'Healer', 'role.Support':'Support', 'role.Bruiser':'Bruiser',
   'unit.steps':'steps', 'unit.min':'min', 'unit.hours':'hours', 'unitQ.steps':'steps', 'unitQ.min':'minutes', 'unitQ.hours':'hours',
   'sport.walk':'Walk', 'sport.run':'Run', 'sport.ride':'Ride', 'sport.swim':'Swim', 'sport.lift':'Lift', 'sport.sleep':'Sleep',
@@ -756,7 +759,7 @@ const LANGS = { en: {
   'delve.complete':'Delve complete!', 'delve.safe':'Safely out', 'delve.over':'Your team was overrun', 'delve.saved':'You saved {p}% of your bag{lost}. Next time, take the stairs sooner.',
   'delve.lost1':' and lost the relic in it', 'delve.lostN':' and lost the relics in it', 'delve.again':'Delve again',
   // eggs and evolving
-  'evo.title':'{name} is evolving!', 'evo.3':'Master form: the hero has become its element.', 'evo.2':'Legend: five stars.', 'evo.1':'Veteran: three stars.', 'evo.ok':'Awesome',
+  'evo.title':'{name} is evolving!', 'evo.3':'Master form: the hero has become its element.', 'evo.2':'Legend: five stars.', 'evo.1':'Veteran: three stars.', 'evo.e':'Elite: four stars.', 'evo.ok':'Awesome',
   'egg.moving':'Something is moving', 'egg.open':'Open the egg', 'egg.inside':'A hero of this sport is inside. If you already have them, they gain a star.',
   'egg.new':'{role}. {skill}: {does}.', 'egg.evolved':'{name} evolves! Now {n} stars.', 'egg.star':'{name} gains a star: {n} of 5.', 'egg.shard':'A Master shard for {name}: {n} of {m}.',
   'egg.gold':'Gold {name}', 'egg.next':'Next egg', 'egg.go':'Let\'s go',
@@ -779,7 +782,7 @@ const LANGS = { en: {
   'w.fullLeft':' (nog {n} volle)', 'w.quarter':' (kwart beloning)', 'w.skillExp':'+{n} EXP {skill}', 'w.lvlSuffix':'. Level {n}!',
   'days':'ma|di|wo|do|vr|za|zo',
   'rank.0':'Gewoon', 'rank.1':'Zeldzaam', 'rank.2':'Episch', 'rank.3':'Legendarisch',
-  'star.0':'Rekruut', 'star.1':'Veteraan', 'star.2':'Legende', 'star.3':'Meester', 'star.master':'★ Meester',
+  'star.0':'Rekruut', 'star.e':'Elite', 'star.1':'Veteraan', 'star.2':'Legende', 'star.3':'Meester', 'star.master':'★ Meester',
   'role.Guardian':'Hoeder', 'role.Striker':'Aanvaller', 'role.Healer':'Genezer', 'role.Support':'Ondersteuner', 'role.Bruiser':'Vechtjas',
   'unit.steps':'stappen', 'unit.min':'min', 'unit.hours':'uur', 'unitQ.steps':'stappen', 'unitQ.min':'minuten', 'unitQ.hours':'uur',
   'sport.walk':'Wandelen', 'sport.run':'Lopen', 'sport.ride':'Fietsen', 'sport.swim':'Zwemmen', 'sport.lift':'Kracht', 'sport.sleep':'Slapen',
@@ -887,7 +890,7 @@ const LANGS = { en: {
   'delve.perk10':'Je begint nu elke afdaling met een sleutel.', 'delve.perk25':'Je ziet nu vier deuren in plaats van drie.', 'delve.perk50':'Je houdt nu 60% van je buit als je valt.', 'delve.perk99':'Meester-afdaler: je begint met twee sleutels.',
   'delve.complete':'Afdaling voltooid!', 'delve.safe':'Veilig buiten', 'delve.over':'Je team werd overrompeld', 'delve.saved':'Je redde {p}% van je buit{lost}. Neem de volgende keer sneller de trap.',
   'delve.lost1':' en verloor het relikwie erin', 'delve.lostN':' en verloor de relikwieën erin', 'delve.again':'Daal opnieuw af',
-  'evo.title':'{name} evolueert!', 'evo.3':'Meestervorm: de held is één geworden met zijn element.', 'evo.2':'Legende: vijf sterren.', 'evo.1':'Veteraan: drie sterren.', 'evo.ok':'Geweldig',
+  'evo.title':'{name} evolueert!', 'evo.3':'Meestervorm: de held is één geworden met zijn element.', 'evo.2':'Legende: vijf sterren.', 'evo.1':'Veteraan: drie sterren.', 'evo.e':'Elite: vier sterren.', 'evo.ok':'Geweldig',
   'egg.moving':'Er beweegt iets', 'egg.open':'Open het ei', 'egg.inside':'Er zit een held van deze sport in. Heb je die al, dan krijgt hij een ster.',
   'egg.new':'{role}. {skill}: {does}.', 'egg.evolved':'{name} evolueert! Nu {n} sterren.', 'egg.star':'{name} krijgt een ster: {n} van 5.', 'egg.shard':'Een Meesterscherf voor {name}: {n} van {m}.',
   'egg.gold':'Gouden {name}', 'egg.next':'Volgend ei', 'egg.go':'Daar gaan we',
@@ -1111,6 +1114,8 @@ const TITAN=[
 const SKIN={ gold:{name:'Gold',r:RAMP.gold}, frost:{name:'Frost',lvl:15,r:['#14324e','#3878a6','#6cb4dc','#b0e4f8','#ffffff']}, shadow:{name:'Shadow',lvl:40,r:['#08060f','#1b1730','#302a50','#4f4580','#8a7cc8']}, master:{name:'Mastery',lvl:99,r:['#25060e','#6a0f1e','#b81c30','#f04a3e','#ffc08a']},
   forest:{name:'Forest',cost:1500,r:RAMP.green}, rose:{name:'Rose',cost:1500,r:RAMP.pink}, ocean:{name:'Ocean',cost:3000,r:RAMP.tide}, sand:{name:'Sand',cost:3000,r:RAMP.cream}, royal:{name:'Royal',cost:6000,r:RAMP.dusk}, coal:{name:'Coal',cost:6000,r:RAMP.iron} };
 const SHOP_LOOKS=['forest','rose','ocean','sand','royal','coal'];
+// Elite (11 dec 2026): the 4-star look between Veteran (stage 1) and Legend (stage 2). Game stage stays 1.
+const isElite=(stage,o)=>stage===1&&!!(o&&(o.elite||(o.star||0)>=4));
 const skinOf=o=>o.skin!==undefined&&o.skin!==null?o.skin:o.gold?'gold':'';
 const FAMRAMP={mos:'green',sintel:'rust',rol:'storm',plons:'pearl',kei:'iron',dommel:'dusk'};
 const EGG=RAMP.shell.slice();
@@ -1118,9 +1123,9 @@ function drawEgg(g,f){ const r=RAMP[{sintel:'ember',plons:'tide'}[f]||FAMRAMP[f]
 const cache=new Map();
 function bake(g,flip){ const c=document.createElement('canvas'); c.width=g.w; c.height=g.h; const x=c.getContext('2d'), d=x.createImageData(g.w,g.h), u=new Uint32Array(d.data.buffer); for(let j=0;j<g.h;j++) for(let i=0;i<g.w;i++) u[j*g.w+(flip?g.w-1-i:i)]=g.c[j*g.w+i]; x.putImageData(d,0,0); return c; }
 const HMAP={mos:'bramble',sintel:'ember',rol:'storm',plons:'coral',kei:'brunn',dommel:'luna',fern:'fern',cinder:'cinder',gale:'gale',reef:'reef',anvil:'anvil',nox:'nox'};
-function sprite(id,stage=0,o={}){ const sk=skinOf(o), key=[id,stage,sk,o.f||0,o.a||0,o.shut?1:0,o.flip?1:0,o.white||0,o.walk?1:0].join(); if(cache.has(key)) return cache.get(key); let c;
+function sprite(id,stage=0,o={}){ const sk=skinOf(o), el=isElite(stage,o), key=[id,stage,el?'e':'',sk,o.f||0,o.a||0,o.shut?1:0,o.flip?1:0,o.white||0,o.walk?1:0].join(); if(cache.has(key)) return cache.get(key); let c;
   if(id==='boss'&&!o.white&&typeof titanPx==='function'){ const h=titanPx(['gorath','nyxara','vhoruk'][stage%3],(o.f||0)/8+.01,{sleep:!!o.shut,still:o.f===undefined&&!o.shut}).canvas(); c=document.createElement('canvas'); c.width=h.width; c.height=h.height; const x=c.getContext('2d'); if(o.flip){ x.translate(c.width,0); x.scale(-1,1); } x.drawImage(h,0,0); cache.set(key,c); return c; }
-  if(HMAP[id]&&!o.white){ const h=heroPx(HMAP[id],stage,o.shut?3.25:.2+(o.f||0)/10,{walk:o.walk,look:sk||undefined}).canvas(); c=document.createElement('canvas'); c.width=h.width; c.height=h.height; const x=c.getContext('2d'); if(o.flip){ x.translate(c.width,0); x.scale(-1,1); } x.drawImage(h,0,0); cache.set(key,c); return c; }
+  if(HMAP[id]&&!o.white){ const h=heroPx(HMAP[id],stage,o.shut?3.25:.2+(o.f||0)/10,{walk:o.walk,look:sk||undefined,elite:el}).canvas(); c=document.createElement('canvas'); c.width=h.width; c.height=h.height; const x=c.getContext('2d'); if(o.flip){ x.translate(c.width,0); x.scale(-1,1); } x.drawImage(h,0,0); cache.set(key,c); return c; }
   if(o.white){ const b=sprite(id,stage,{...o,white:0}); c=document.createElement('canvas'); c.width=b.width; c.height=b.height; const x=c.getContext('2d'); x.drawImage(b,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); }
   else { POSE.f=o.f||0; POSE.a=[0,-.75,.55,.95][o.a||0]; const g=id==='boss'?new Grid(120,104):o.a&&(DRAW[id]||FOE[id])?new Grid(104,84,20,24):new Grid(64,60); g.pv=FOE_PV[id]||[32+P[Math.min(2,stage)].sx,P[Math.min(2,stage)].sy]; if(id==='boss') TITAN[stage%3](g,o.shut); else if(id.startsWith('ei-')) drawEgg(g,id.slice(3)); else if(FOE[id]) FOE[id](g,o.shut); else { BODY={mos:'fur',sintel:'fur',rol:'scale',plons:'wet',kei:'hide',dommel:'feather'}[id]; DRAW[id](g,stage,sk?SKIN[sk].r:RAMP[FAMRAMP[id]],o.shut); BODY=''; } POSE.f=0; POSE.a=0; g.finish(); c=bake(g,o.flip); }
   cache.set(key,c); return c; }
@@ -1311,7 +1316,7 @@ const ICON = {
 };
 const urls=new Map();
 function icon(id){ if(!urls.has(id)){ const g=new Grid(16,16); ICON[id](g); if(id!=='vink') g.finish(); urls.set(id,bake(g).toDataURL()); } return urls.get(id); }
-function url(id,stage=0,o={}){ const k='s'+[id,stage,skinOf(o),o.flip?1:0,o.shut?1:0].join(); if(!urls.has(k)) urls.set(k,sprite(id,stage,o).toDataURL()); return urls.get(k); }
+function url(id,stage=0,o={}){ const k='s'+[id,stage,isElite(stage,o)?'e':'',skinOf(o),o.flip?1:0,o.shut?1:0].join(); if(!urls.has(k)) urls.set(k,sprite(id,stage,o).toDataURL()); return urls.get(k); }
 
 const SKY = { dag:['#4fb4e8','#74c8ee','#9adcf2','#c6eff3','#fff6d6'], avond:['#3d3f8f','#7a4f9e','#c9628f','#f58c6c','#ffd08a'], nacht:['#0e1638','#16214f','#203066','#2d437c','#476392'] };
 const LAND = { dag:['#8fd3c4','#5fb894','#3a9a68','#79c84f','#5fb03f','#e2bd7a','#c4975a'], avond:['#a86a94','#7d5a86','#4f5f72','#7f9a4e','#667f40','#d39a6c','#a8714f'], nacht:['#2f4f7a','#264568','#1d4152','#2f6a55','#265a49','#6f7f8a','#556570'] };
@@ -1388,7 +1393,7 @@ const KEY='stapling-v1', pad=n=>String(n).padStart(2,'0'), dayOf=(d=new Date())=
 const fresh=()=>({v:1,rev:5,t:0,onb:0,goal:200,coins:40,pit:0,cleared:0,deep:0,legacy:0,births:0,relics:{},best:0,runs:null,delve:{n:0,done:0},skills:newSkills(),drum:{n:0,best:[0,0,0]},dig:{n:0,done:0},music:1,titans:{},dryM:0,dl:0,mons:[{fam:'sintel',lvl:1,x:0,stage:0,star:1,shard:0,gold:0,pos:4}],eggs:[],meter:{},log:[],seen:{sintel0:1},idle:Date.now(),mis:null,start:dayOf(),days:[dayOf()],dry:0,mute:0,fights:0,wins:0});
 let st=fresh(), tab='quest', sel=null, pick='walk', fight=null, fx=[], shown={}, run=null, dig=null, drum=null, walk=0, T=0, W=195, H=160, shake=0, speed=1, undo=null, dirty=false, db=null, doc=null, canRemote=false;
 const num=n=>{ n=Math.floor(n); return n<10000?fmt(n):n<1e6?fmt(n/1e3,n<1e5?1:0)+'k':n<1e9?fmt(n/1e6,1)+'M':n<1e12?fmt(n/1e9,1)+'B':n.toExponential(1); };
-const nameOf=m=>FAM[m.fam].hero, fullName=m=>FAM[m.fam].hero+' · '+t('star.'+Math.min(3,m.stage||0)), team=()=>st.mons.filter(m=>m.pos>=0), rate=()=>idleRate(st.cleared,st.legacy)*(1+.002*(totalLevel(st.skills)-9)), slots=()=>st.deep>=20?5:st.deep>=4?4:3;
+const nameOf=m=>FAM[m.fam].hero, rankKey=m=>(m.stage||0)===1&&(m.star||1)>=4?'star.e':'star.'+Math.min(3,m.stage||0), fullName=m=>FAM[m.fam].hero+' · '+t(rankKey(m)), team=()=>st.mons.filter(m=>m.pos>=0), rate=()=>idleRate(st.cleared,st.legacy)*(1+.002*(totalLevel(st.skills)-9)), slots=()=>st.deep>=20?5:st.deep>=4?4:3;
 const kracht=()=>Math.min(100,st.log.filter(l=>l.sport!=='sleep'&&Date.now()-l.ts<864e5).reduce((a,l)=>a+l.pit,0));
 const monday=()=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7); return d; };
 const weekPts=()=>{ const m=monday().getTime(); return st.log.filter(l=>l.ts>=m).reduce((a,l)=>a+l.pts,0); };
@@ -1573,17 +1578,17 @@ function boostSheet(pit,eggs,wc0,k0,lv0){ const wc1=winChance(st.cleared), k1=kr
   ${k1>k0?`<p style="text-align:center;margin:4px 0">${t('boost.momentum',{a:k0,b:k1})}</p>`:''}
   <p style="text-align:center;margin:4px 0">${t('boost.chance')} ${chanceTag(wc0)} → ${chanceTag(wc1)}</p>
   <button class="btn cut big fight" data-a="boostfight">${t('boost.go')}</button><button class="btn cut quiet" data-a="shut">${t('w.close')}</button>`); }
-function evoPlay(fam,from,to){ const c=document.getElementById('evo'); if(!c) return; const x=c.getContext('2d'), L=calm?1.2:3, t0=performance.now(), sp=[]; x.imageSmoothingEnabled=false; let burst=0;
+function evoPlay(fam,from,to,ef,et){ const c=document.getElementById('evo'); if(!c) return; const x=c.getContext('2d'), L=calm?1.2:3, t0=performance.now(), sp=[]; x.imageSmoothingEnabled=false; let burst=0;
   const tone=(f,t,d,v=.04,f2)=>{ try{ const a=audio(); if(!a||st.mute) return; const o=a.createOscillator(), gn=a.createGain(); o.type='square'; o.frequency.setValueAtTime(f,a.currentTime+t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+t+d); gn.gain.setValueAtTime(v,a.currentTime+t); gn.gain.exponentialRampToValueAtTime(.0008,a.currentTime+t+d); o.connect(gn).connect(a.destination); o.start(a.currentTime+t); o.stop(a.currentTime+t+d+.05); }catch(e){} };
   tone(180,0,L-.2,.03,900); [523,659,784,1047].forEach((f,i)=>tone(f,L+i*.09,.5));
   (function step(n){ if(!document.getElementById('evo')) return; const p=(n-t0)/1000, W=c.width; x.clearRect(0,0,W,W); const T=p;
-    let im, white=0; if(p<.5) im=sprite(fam,from,{f:Math.floor(T*10)%4}); else if(p<L){ const q=(p-.5)/(L-.5), per=Math.max(.05,.4*(1-q)**1.6+.04); im=sprite(Math.floor((p-.5)/per)%2?fam:fam,Math.floor((p-.5)/per)%2?to:from,{white:1}); } else im=sprite(fam,to,{f:Math.floor(T*10)%4,shut:(T%3)<.1});
+    let im, white=0; if(p<.5) im=sprite(fam,from,{f:Math.floor(T*10)%4,elite:ef}); else if(p<L){ const q=(p-.5)/(L-.5), per=Math.max(.05,.4*(1-q)**1.6+.04); im=sprite(fam,Math.floor((p-.5)/per)%2?to:from,{white:1,elite:Math.floor((p-.5)/per)%2?et:ef}); } else im=sprite(fam,to,{f:Math.floor(T*10)%4,shut:(T%3)<.1,elite:et});
     if(p>L&&!burst){ burst=1; const e=document.getElementById('evn'); if(e) e.textContent=e.dataset.n; for(let i=0;i<40;i++){ const a=Math.random()*7, v=40+Math.random()*120; sp.push({x:W/2,y:W*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,c:['#fff2a6','#ffd23f','#ff9a3c','#ffffff','#9ae4ff'][i%5]}); } }
     const s=W/im.width*.95, w=im.width*s; x.drawImage(im,(W-w)/2,W-w,w,w);
     for(const q of sp){ q.t+=1/60; q.vy+=120/60; q.x+=q.vx/60; q.y+=q.vy/60; x.globalAlpha=Math.max(0,1-q.t); x.fillStyle=q.c; x.fillRect(q.x,q.y,4,4); } x.globalAlpha=1;
     if(p>L-.2&&p<L+.5){ const al=p<L?(p-L+.2)/.2:1-(p-L)/.5, rg=x.createRadialGradient(W/2,W*.55,4,W/2,W*.55,W*.5); rg.addColorStop(0,`rgba(255,255,255,${al})`); rg.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=rg; x.fillRect(0,0,W,W); }
     if(p<L+3) requestAnimationFrame(step); })(t0); }
-function evolved(old,m,from){ from=from===undefined?Math.max(0,m.stage-1):from; sheet(`<h2>${t('evo.title',{name:old})}</h2><canvas id="evo" width="240" height="240" style="width:240px;height:240px;margin:0 auto;display:block;image-rendering:pixelated"></canvas><h3 id="evn" data-n="${fullName(m)}">...</h3><p>${t('evo.'+Math.max(1,Math.min(3,m.stage)))} ${stars(m)}</p><button class="btn cut big" data-a="shut">${t('evo.ok')}</button>`); evoPlay(m.fam,from,m.stage); }
+function evolved(old,m,from,ef){ from=from===undefined?Math.max(0,m.stage-1):from; const et=isElite(m.stage,m); if(ef===undefined) ef=from===1&&!et&&(m.star||1)>=5; sheet(`<h2>${t('evo.title',{name:old})}</h2><canvas id="evo" width="240" height="240" style="width:240px;height:240px;margin:0 auto;display:block;image-rendering:pixelated"></canvas><h3 id="evn" data-n="${fullName(m)}">...</h3><p>${t(et?'evo.e':'evo.'+Math.max(1,Math.min(3,m.stage)))} ${stars(m)}</p><button class="btn cut big" data-a="shut">${t('evo.ok')}</button>`); evoPlay(m.fam,from,m.stage,ef,et); }
 function hatch(){ const f=st.eggs[0]; if(!f) return; undo=null; sheet(`<h2>${t('egg.moving')}</h2><button style="justify-self:center" data-a="crack" aria-label="${t('egg.open')}">${img(url('ei-'+f),'px hero shake')}</button><button class="btn cut big" data-a="crack">${t('egg.open')}</button><p class="soft">${t('egg.inside')}</p>`); }
 function crack(){ const e0=st.eggs.shift(), e1=PAIR[e0], f=!e0?e0:!st.mons.some(x=>x.fam===e0)?e0:!st.mons.some(x=>x.fam===e1)?e1:(Math.random()<.5?e0:e1); if(!f) return shut(); undo=null; const gold=Math.random()<.05||st.dry>=29?1:0; st.dry=gold?0:st.dry+1; let m=st.mons.find(x=>x.fam===f), msg, bar='';
   if(!m){ const free=(FAM[f].role==='Guardian'?[1,0,2,4,3,5]:[4,3,5,1,0,2]).find(p=>!st.mons.some(x=>x.pos===p)); m={fam:f,lvl:joinLevel(st.mons),x:0,stage:0,star:1,shard:0,gold,pos:team().length<slots()?free:-1}; const r=Object.keys(st.relics).find(id=>!st.mons.some(x=>x.relic===id)); if(r&&m.pos>=0) m.relic=r; st.mons.push(m); msg=t('egg.new',{role:t('role.'+FAM[f].role),skill:FAM[f].skill,does:FAM[f].does}); }
@@ -1608,7 +1613,7 @@ const ACT={ fight:()=>startFight(st.cleared), train:()=>startFight(st.cleared-1,
   relic:b=>relicSheet(+b.dataset.i), wear:b=>{ const m=st.mons[b.dataset.i], id=b.dataset.k, by=st.mons.find(x=>x.relic===id); if(by) by.relic=m.relic||null; m.relic=id; snd('tap'); save(); render(); relicSheet(+b.dataset.i); }, forge:b=>{ const id=b.dataset.k, c=relicCost(id,st.relics[id]); if(st.coins<c) return; st.coins-=c; st.relics[id]++; snd('lvl'); save(); const y=over.scrollTop; render(); relicSheet(+b.dataset.i); over.scrollTop=y; },
   sel:b=>{ const i=+b.dataset.i; sel=sel===i?null:i; render(); panel.scrollTop=0; }, spot:b=>{ const p=+b.dataset.p, at=st.mons.findIndex(m=>m.pos===p); if(sel===null){ if(at>=0) sel=at; } else if(at===sel){ if(team().length>1) st.mons[sel].pos=-1; sel=null; } else { const m=st.mons[sel]; if(at<0&&m.pos<0&&team().length>=slots()){ toast(t('team.full')); return; } if(at>=0) st.mons[at].pos=m.pos; m.pos=p; sel=null; snd('tap'); save(); } render(); },
   auto:autoSpend,
-  star:b=>{ const m=st.mons[b.dataset.i]; if(!canTrain(m,st.pit)) return; const old=nameOf(m), s0=m.stage; st.pit-=STAR_PIT[m.star||1]; undo=null; starUp(m); st.seen[m.fam+m.stage+(m.gold?'g':'')]=1; st.seen[m.fam+m.stage]=1; save(); const y=panel.scrollTop; render(); panel.scrollTop=y; if(m.stage>s0) evolved(old,m); else { snd('lvl'); toast(t('team.stars',{name:nameOf(m),n:m.star})); } },
+  star:b=>{ const m=st.mons[b.dataset.i]; if(!canTrain(m,st.pit)) return; const old=nameOf(m), s0=m.stage; st.pit-=STAR_PIT[m.star||1]; undo=null; starUp(m); st.seen[m.fam+m.stage+(m.gold?'g':'')]=1; st.seen[m.fam+m.stage]=1; save(); const y=panel.scrollTop; render(); panel.scrollTop=y; if(m.stage>s0) evolved(old,m); else if(m.stage===1&&m.star===4) evolved(old,m,1,false); else { snd('lvl'); toast(t('team.stars',{name:nameOf(m),n:m.star})); } },
   lvl:b=>{ const m=st.mons[b.dataset.i]; if(!canLevel(m,st.mons,st.pit)) return; st.pit-=trainCost(m.lvl,st.mons); m.lvl++; m.x=0; undo=null; snd('lvl'); save(); const y=panel.scrollTop; render(); panel.scrollTop=y; },
   logok:()=>{ shut(); logSport(pendV,true); }, when:b=>{ when=+b.dataset.v; const y=panel.scrollTop; render(); panel.scrollTop=y; },
   info:b=>{ if(fight||run||dig||drum) return; const k=b.dataset.k; sheet(`<h2>${t('info.'+k+'T')}</h2><p>${t('info.'+k)}</p><button class="btn cut big" data-a="shut">${t('auto.ok')}</button>`); },
