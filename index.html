@@ -847,7 +847,7 @@ const LANGS = { en: {
   'weekChest':'Weekly chest: coins and an egg. Hatch it on the Move tab.', 'chest.empty':'The chest is still empty.',
   // settings
   'opt.title':'Test version', 'opt.stats':'Test day {d}. You won {w} of {f} battles and logged movement {n} {n|time|times}.', 'opt.sound':'Sound: {x}', 'opt.music':'Music: {x}', 'opt.goal':'Change weekly goal',
-  'opt.help':'Help: {x}', 'opt.skip':'Test: skip 8 hours for the chest', 'opt.sure':'Sure? Tap again to erase', 'opt.wipe':'Start over', 'opt.skipped':'8 hours later: your chest filled up', 'opt.goalChanged':'Weekly goal changed', 'opt.lang':'Language',
+  'opt.help':'Help: {x}', 'opt.skip':'Test: skip 8 hours for the chest', 'opt.sure':'Sure? Tap again to erase all your data', 'opt.wipe':'Erase everything', 'opt.skipped':'8 hours later: your chest filled up', 'opt.goalChanged':'Weekly goal changed', 'opt.lang':'Language',
   // first start
   'goal.title':'How much do you move now?', 'goal.sub':'You play against your own level. Reaching your weekly goal pays the same for everyone, from first walks to marathon training.',
   'steps.title':'How many steps today?', 'steps.sub':'Your steps warm this egg. A guess is fine.', 'steps.few':'Hardly any',
@@ -977,7 +977,7 @@ const LANGS = { en: {
   'auto.first':'Win eerst een relikwie. Je eerste overwinning geeft er altijd een.', 'auto.done':'{n} {n|relikwie|relikwieën} verbeterd', 'auto.cost':'De volgende verbetering kost {n} munten.',
   'weekChest':'Weekkist: munten en een ei. Broed het uit op het tabblad Beweeg.', 'chest.empty':'De kist is nog leeg.',
   'opt.title':'Testversie', 'opt.stats':'Testdag {d}. Je won {w} van {f} gevechten en noteerde {n} keer beweging.', 'opt.sound':'Geluid: {x}', 'opt.music':'Muziek: {x}', 'opt.goal':'Weekdoel aanpassen',
-  'opt.help':'Hulp: {x}', 'opt.skip':'Test: sla 8 uur over voor de kist', 'opt.sure':'Zeker? Tik nog eens om te wissen', 'opt.wipe':'Opnieuw beginnen', 'opt.skipped':'8 uur later: je kist is gevuld', 'opt.goalChanged':'Weekdoel aangepast', 'opt.lang':'Taal',
+  'opt.help':'Hulp: {x}', 'opt.skip':'Test: sla 8 uur over voor de kist', 'opt.sure':'Zeker? Tik nog eens om al je gegevens te wissen', 'opt.wipe':'Alles wissen', 'opt.skipped':'8 uur later: je kist is gevuld', 'opt.goalChanged':'Weekdoel aangepast', 'opt.lang':'Taal',
   'goal.title':'Hoeveel beweeg je nu?', 'goal.sub':'Je speelt tegen je eigen niveau. Je weekdoel halen betaalt voor iedereen hetzelfde, van eerste wandelingen tot marathontraining.',
   'steps.title':'Hoeveel stappen vandaag?', 'steps.sub':'Je stappen warmen dit ei op. Een schatting is prima.', 'steps.few':'Bijna geen',
   'intro.text':'De titanen worden wakker. Helden worden sterk als jij beweegt. Wandel, loop, fiets en stuur de titanen terug naar bed.', 'intro.go':'Begin',
@@ -1012,6 +1012,68 @@ function staticText(){ document.documentElement.lang=LANG; document.title=t('doc
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t)); document.querySelectorAll('[data-tl]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.tl))); document.querySelectorAll('[data-ta]').forEach(e=>e.alt=t(e.dataset.ta)); }
 function setLang(l){ if(!LANGS[l]) return; LANG=l; try{ localStorage.setItem(LANG_KEY,l); }catch(e){} localize(); staticText(); }
 if(typeof module!=='undefined') module.exports={LANGS,t,setLang};
+
+// ---------- privacy: consent before the first step (16+, health data stays on this device) and the privacy notice in Settings
+// Loaded before game.js; only uses st/sheet/t when called. Consent is kept per device in localStorage 'titanhike-pv'
+// (version of the notice that was accepted), so it survives a save-code restore; 'Erase everything' removes it.
+Object.assign(LANGS.en,{
+  'pv.title':'Your data stays with you',
+  'pv.sub':'Titanhike turns your steps, exercise and sleep into hero power. That is health data, so we ask first.',
+  'pv.where':'Everything stays on this phone, in your browser. No account, no ads, no tracking. Bastia does not see it.',
+  'pv.tick':'I am 16 or older and I agree that Titanhike keeps my steps, exercise and sleep on this device.',
+  'pv.go':'Let\'s go', 'pv.read':'Read the privacy notice', 'pv.open':'Privacy', 'pv.back':'Back',
+  'pv.h':'Privacy in Titanhike (test version)',
+  'pv.date':'Last updated: 11 December 2026',
+  'pv.who.h':'Who we are', 'pv.who':'Titanhike is a game in testing, made by Bastia Van den Bulck, Herentals, Belgium. Questions about privacy? Just ask Bastia.',
+  'pv.what.h':'What the game keeps', 'pv.what':'The steps, exercise minutes, type of sport and sleep you enter, your game progress and your language.',
+  'pv.where.h':'Where it is', 'pv.where2':'Only on your own device, in your browser storage. We never receive it. There is no account, no advertising and no tracking software.',
+  'pv.why.h':'Why', 'pv.why':'Only to make your heroes stronger in the game. Nothing else.',
+  'pv.ok.h':'Your consent', 'pv.ok':'Exercise and sleep are health data. The game only uses them because you agreed at the start. You can take that back at any time by erasing everything.',
+  'pv.code.h':'Save code', 'pv.code':'With the save code you move your progress to another device. You keep that code yourself; we do not store it.',
+  'pv.fb.h':'Feedback', 'pv.fb':'After day 3 and day 10 you can answer a few questions. Only if you tap send, your answers and totals (days, steps, minutes) go to Bastia via WhatsApp. He uses them only to improve the game and deletes them at the latest 3 months after the test ends. WhatsApp has its own privacy policy.',
+  'pv.web.h':'Website', 'pv.web':'The game runs on GitHub Pages. GitHub may briefly keep technical data such as your IP address and the web address you opened, for security. If you use the iPhone shortcut for steps, your step count is briefly part of that address.',
+  'pv.age.h':'Age', 'pv.age':'Titanhike is for players aged 16 and older.',
+  'pv.rights.h':'Your rights', 'pv.rights':'Erase everything at any time with Settings > Erase everything, or by clearing this site\'s data in your browser. For feedback you sent, ask Bastia to see or delete it. Not happy? You can complain to the Belgian Data Protection Authority (dataprotectionauthority.be).',
+  'pv.new.h':'Changes', 'pv.new':'If an app or online saving comes later, we will update this notice and ask for your consent again.'
+});
+Object.assign(LANGS.nl,{
+  'pv.title':'Je gegevens blijven bij jou',
+  'pv.sub':'Titanhike maakt van je stappen, sport en slaap kracht voor je helden. Dat zijn gezondheidsgegevens, dus we vragen het eerst.',
+  'pv.where':'Alles blijft op deze gsm, in je browser. Geen account, geen reclame, geen volgsoftware. Bastia ziet het niet.',
+  'pv.tick':'Ik ben 16 jaar of ouder en ik ga akkoord dat Titanhike mijn stappen, sport en slaap op dit toestel bewaart.',
+  'pv.go':'Starten', 'pv.read':'Lees de privacyverklaring', 'pv.open':'Privacy', 'pv.back':'Terug',
+  'pv.h':'Privacy bij Titanhike (testversie)',
+  'pv.date':'Laatst bijgewerkt: 11 december 2026',
+  'pv.who.h':'Wie zijn we', 'pv.who':'Titanhike is een spel in testfase, gemaakt door Bastia Van den Bulck, Herentals, België. Vragen over privacy? Vraag het gewoon aan Bastia.',
+  'pv.what.h':'Wat het spel bewaart', 'pv.what':'De stappen, sportminuten, soort sport en slaap die je invoert, je spelvoortgang en je taalkeuze.',
+  'pv.where.h':'Waar het staat', 'pv.where2':'Alleen op je eigen toestel, in de opslag van je browser. Wij krijgen het nooit. Er is geen account, geen reclame en geen volgsoftware.',
+  'pv.why.h':'Waarom', 'pv.why':'Alleen om je helden sterker te maken in het spel. Niets anders.',
+  'pv.ok.h':'Je toestemming', 'pv.ok':'Beweging en slaap zijn gezondheidsgegevens. Het spel gebruikt ze alleen omdat je bij de start akkoord ging. Je kunt dat altijd intrekken door alles te wissen.',
+  'pv.code.h':'Bewaarcode', 'pv.code':'Met de bewaarcode zet je je voortgang over naar een ander toestel. Die code bewaar je zelf; wij bewaren hem niet.',
+  'pv.fb.h':'Feedback', 'pv.fb':'Na dag 3 en dag 10 kun je een paar vragen beantwoorden. Alleen als je zelf op verzenden tikt, gaan je antwoorden en totalen (dagen, stappen, minuten) via WhatsApp naar Bastia. Hij gebruikt ze alleen om het spel te verbeteren en wist ze uiterlijk 3 maanden na het einde van de test. WhatsApp heeft een eigen privacybeleid.',
+  'pv.web.h':'Website', 'pv.web':'Het spel draait op GitHub Pages. GitHub kan technische gegevens zoals je IP-adres en het geopende webadres kort bijhouden voor beveiliging. Gebruik je de iPhone-opdracht voor stappen, dan staat je stappenaantal even in dat adres.',
+  'pv.age.h':'Leeftijd', 'pv.age':'Titanhike is voor spelers van 16 jaar en ouder.',
+  'pv.rights.h':'Je rechten', 'pv.rights':'Wis alles wanneer je wilt via Instellingen > Alles wissen, of door de sitegegevens in je browser te wissen. Voor feedback die je stuurde, vraag je Bastia om inzage of verwijdering. Niet tevreden? Je kunt klacht indienen bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).',
+  'pv.new.h':'Wijzigingen', 'pv.new':'Komt er later een app of online opslag, dan passen we deze tekst aan en vragen we opnieuw je akkoord.'
+});
+const PRIV=(()=>{
+  const V=1, PARTS=['who','what','where','why','ok','code','fb','web','age','rights','new'];
+  const K='titanhike-pv'; let have=0; try{ have=+localStorage.getItem(K)||0; }catch(e){}
+  const ok=()=>have>=V;
+  function set(v){ have=v; try{ v?localStorage.setItem(K,String(v)):localStorage.removeItem(K); }catch(e){} }
+  function ask(){ sheet(`<h2>${t('pv.title')}</h2><p>${t('pv.sub')}</p><p class="soft">${t('pv.where')}</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;cursor:pointer"><input type="checkbox" id="pvtick" data-a="pvtick" style="width:24px;height:24px;flex:none;margin:2px 0 0"><span>${t('pv.tick')}</span></label>
+    <button class="btn cut big" data-a="pvok" disabled>${t('pv.go')}</button><button class="btn cut quiet" data-a="pvread">${t('pv.read')}</button>`); }
+  function view(){ sheet(`<h2>${t('pv.h')}</h2><p class="soft">${t('pv.date')}</p>${PARTS.map(k=>`<h3 style="margin:10px 0 2px">${t('pv.'+k+'.h')}</h3><p style="margin:0">${t('pv.'+(k==='where'?'where2':k))}</p>`).join('')}
+    <button class="btn cut big" data-a="pvback">${t('pv.back')}</button>`,1); }
+  const act={
+    pvtick:b=>{ const g=over.querySelector('[data-a="pvok"]'); if(g) g.disabled=!b.checked; },
+    pvok:()=>{ const c=over.querySelector('#pvtick'); if(!c||!c.checked) return; set(V); begin(); },
+    pvread:()=>view(), pvopen:()=>view(),
+    pvback:()=>{ if(ok()) ACT.opts(); else ask(); }
+  };
+  return {V,ok,ask,view,act,forget:()=>set(0)};
+})();
 
 // Pixel art as code: one light direction, one outline rule, so every creature belongs to the same world.
 // ramp = [outline, deep, shade, mid, light]
@@ -1750,16 +1812,16 @@ const ACT={ fight:()=>startFight(st.cleared), train:()=>startFight(st.cleared-1,
   master:b=>{ const m=st.mons[b.dataset.i]; if(!canMaster(m,st)) return; const old=nameOf(m); st.pit-=MASTER.pit; m.shard-=MASTER.shards; m.mst=1; m.stage=3; undo=null; save(); render(); evolved(old,m); },
   pick:b=>{ pick=b.dataset.k; const y=panel.scrollTop; render(); panel.scrollTop=y; }, qty:b=>{ const i=document.getElementById('val'); if(i){ i.value=b.dataset.v; i.focus(); } }, log:()=>logSport(parseFloat(($('#val').value||'').replace(',','.'))), undo:()=>{ if(!undo) return; st.mons=JSON.parse(undo.mons); sel=null; st.skills=JSON.parse(undo.skills); st.pit=undo.pit; st.meter=undo.meter; st.eggs=undo.eggs; st.log.length=undo.n; undo=null; save(); render(); toast(t('move.undone')); }, hatch, crack,
   openback:()=>{ shut(); ACT.loot(); }, why:b=>sheet(`${WHY[b.dataset.k]||''}<button class="btn cut big" data-a="shut">${t('w.close')}</button>`,1), loot:()=>{ const w=Math.floor(waiting()); if(w<1){ toast(t('chest.empty')); return; } cheer(earn(w,rate()*240)); st.idle=Date.now(); snd('coin'); if(!calm) for(let i=0;i<12;i++) fx.push({k:'coin',x:W-34,y:42,vx:-20-Math.random()*70,vy:-30-Math.random()*40,t:0,l:.9}); save(); const y=panel.scrollTop; render(); panel.scrollTop=y; },
-  opts:()=>{ if(fight||run||dig||drum) return; const n=st.days.length; sheet(`<h2>${t('opt.title')}</h2><p>${t('opt.stats',{d:n,w:st.wins,f:st.fights,n:st.log.length})}</p><div class="langs" role="group" aria-label="${t('opt.lang')}" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(LANGS).map(l=>`<button class="btn cut quiet small" data-a="lang" data-k="${l}" lang="${l}" aria-pressed="${l===LANG}" ${l===LANG?'style="background:#ffe9a8"':''}>${LANG_NAMES[l]||l}</button>`).join('')}</div><button class="btn cut quiet" data-a="mute">${t('opt.sound',{x:t(st.mute?'w.off':'w.on')})}</button><button class="btn cut quiet" data-a="song">${t('opt.music',{x:t(st.music?'w.on':'w.off')})}</button><button class="btn cut quiet" data-a="goals">${t('opt.goal')}</button><button class="btn cut quiet" data-a="bak">${t('bak.open')}</button><button class="btn cut quiet" data-a="hsopen">${t('hs.open')}</button><button class="btn cut quiet" data-a="fbopen">${t('fb.open')}</button><button class="btn cut quiet" data-a="helpset">${t('opt.help',{x:t('help.set.'+(st.help||'full'))})}</button><button class="btn cut quiet" data-a="skip">${t('opt.skip')}</button><button class="btn cut quiet" data-a="wipe">${t(wipe?'opt.sure':'opt.wipe')}</button><claude-share></claude-share><button class="btn cut big" data-a="shut">${t('w.close')}</button>`,1); },
+  opts:()=>{ if(fight||run||dig||drum) return; const n=st.days.length; sheet(`<h2>${t('opt.title')}</h2><p>${t('opt.stats',{d:n,w:st.wins,f:st.fights,n:st.log.length})}</p><div class="langs" role="group" aria-label="${t('opt.lang')}" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(LANGS).map(l=>`<button class="btn cut quiet small" data-a="lang" data-k="${l}" lang="${l}" aria-pressed="${l===LANG}" ${l===LANG?'style="background:#ffe9a8"':''}>${LANG_NAMES[l]||l}</button>`).join('')}</div><button class="btn cut quiet" data-a="mute">${t('opt.sound',{x:t(st.mute?'w.off':'w.on')})}</button><button class="btn cut quiet" data-a="song">${t('opt.music',{x:t(st.music?'w.on':'w.off')})}</button><button class="btn cut quiet" data-a="goals">${t('opt.goal')}</button><button class="btn cut quiet" data-a="bak">${t('bak.open')}</button><button class="btn cut quiet" data-a="hsopen">${t('hs.open')}</button><button class="btn cut quiet" data-a="fbopen">${t('fb.open')}</button><button class="btn cut quiet" data-a="helpset">${t('opt.help',{x:t('help.set.'+(st.help||'full'))})}</button><button class="btn cut quiet" data-a="skip">${t('opt.skip')}</button><button class="btn cut quiet" data-a="pvopen">${t('pv.open')}</button><button class="btn cut quiet" data-a="wipe">${t(wipe?'opt.sure':'opt.wipe')}</button><claude-share></claude-share><button class="btn cut big" data-a="shut">${t('w.close')}</button>`,1); },
   lang:b=>{ if(b.dataset.k===LANG) return; setLang(b.dataset.k); snd('tap'); render(); ACT.opts(); },
-  song:()=>{ st.music=st.music?0:1; save(); audio(); tune(); ACT.opts(); }, mute:()=>{ st.mute=st.mute?0:1; save(); ACT.opts(); }, skip:()=>{ st.idle-=8*36e5; save(); shut(); render(); toast(t('opt.skipped')); }, wipe:()=>{ if(!wipe){ wipe=1; ACT.opts(); setTimeout(()=>wipe=0,4000); return; } wipe=0; const m=st.mute; st=fresh(); st.mute=m; newDay(); save(); tab='quest'; begin(); },
+  song:()=>{ st.music=st.music?0:1; save(); audio(); tune(); ACT.opts(); }, mute:()=>{ st.mute=st.mute?0:1; save(); ACT.opts(); }, skip:()=>{ st.idle-=8*36e5; save(); shut(); render(); toast(t('opt.skipped')); }, wipe:()=>{ if(!wipe){ wipe=1; ACT.opts(); setTimeout(()=>wipe=0,4000); return; } wipe=0; PRIV.forget(); const m=st.mute; st=fresh(); st.mute=m; newDay(); save(); tab='quest'; begin(); },
   goals:()=>askGoal(true), goal:b=>{ st.goal=+b.dataset.v; newWeek(); const now=!st.onb||weekPts()===0; if(now) st.wk.goal=st.goal; save(); if(st.onb){ shut(); render(); if(!now){ toast(t('goal.next')); return; } toast(t('opt.goalChanged')); } else askSteps(); }, steps:b=>{ st.onb=1; pick='walk'; tab='quest'; logSport(+b.dataset.v); $('#toast').classList.remove('on'); hatch(); }, start:()=>askHelp(), help:b=>{ st.help=b.dataset.k; save(); if(st.onb){ shut(); render(); toast(t('help.toast',{x:t('help.'+b.dataset.k)})); } else askGoal(); }, tipok:()=>{ st.tips=st.tips||{}; st.tips[tab]=1; save(); const y=panel.scrollTop; render(); panel.scrollTop=y; }, helpset:()=>askHelp() };
 function askGoal(){ sheet(`<h2>${t('goal.title')}</h2><p class="soft">${t('goal.sub')}</p>${GOALS.map(g=>`<button class="goal cut" data-a="goal" data-v="${g.v}" aria-pressed="${!!st.onb&&st.goal===g.v}"><b>${g.name}</b><span>${g.ex}</span></button>`).join('')}`,1); }
 function askSteps(){ sheet(`<h2>${t('steps.title')}</h2>${img(url('ei-mos'),'px hero')}<p>${t('steps.sub')}</p><div class="quick" style="grid-template-columns:1fr 1fr">${[500,2000,5000,9000].map(v=>`<button class="btn cut" data-a="steps" data-v="${v}">${v===500?t('steps.few'):fmt(v)}</button>`).join('')}</div>`); }
 function intro(){ sheet(`<h1 style="font-size:66px">Titanhike</h1><div><img class="px" src="${url('boss',0)}" alt="" style="width:300px;max-width:100%;height:260px;object-fit:contain;display:block;margin:0 auto"><div class="trio">${['sintel','mos','rol'].map(f=>img(url(f,0))).join('')}</div></div><p>${t('intro.text')}</p><button class="btn cut big" data-a="start">${t('intro.go')}</button>`); }
 document.addEventListener('click',()=>{ if(st.music&&!ac){ audio(); tune(); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a],[data-tab]'); if(!b||b.disabled) return; if(b.dataset.tab){ tab=b.dataset.tab; sel=null; snd('tap'); render(); panel.scrollTop=0; return; } const f=ACT[b.dataset.a]; if(f) f(b); });
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='val') ACT.log(); if(e.key==='Escape'&&st.onb>1&&!run&&!dig) shut(); if(drum&&!e.repeat){ const k={j:0,k:1,l:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key]; if(k!==undefined) beat(k); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='val') ACT.log(); if(e.key==='Escape'&&st.onb>1&&PRIV.ok()&&!run&&!dig) shut(); if(drum&&!e.repeat){ const k={j:0,k:1,l:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key]; if(k!==undefined) beat(k); } });
 
 // ---------- picture
 function size(){ const r=$('#scene').getBoundingClientRect(); const w=Math.max(150,Math.round(r.width/2)), h=Math.max(90,Math.round(r.height/2)); if(w!==W||h!==H||cv.width!==w*S){ W=w; H=h; cv.width=w*S; cv.height=h*S; ctx.setTransform(S,0,0,S,0,0); ctx.imageSmoothingEnabled=false; } }
@@ -1823,7 +1885,8 @@ function fbText(){ const tx=(document.getElementById('fbtxt')||{}).value||'', mi
   const ans=Object.entries(fbA).map(([q,v])=>t('fb.q.'+q)+' '+(typeof v==='number'||/^\d$/.test(v)?v+'/5':t('fb.v.'+v))).join('\n');
   return `Titanhike feedback (${fbK})\n${ans}${tx.trim()?'\n'+tx.trim():''}\n---\n${t('fb.stats',{d:st.days.length,l:st.log.length,s:fmt(steps),m:fmt(mins),r:st.deep,h:st.mons.length})}`; }
 function fbDone(how){ st.fb=st.fb||{}; if(fbK&&fbK!=='any') st.fb[fbK]={...(st.fb[fbK]||{}),sent:how,day:dayOf()}; save(); }
-function begin(){ fight=null; run=null; dig=null; drum=null; render(); if(st.onb<1) intro(); else if(st.onb<2&&st.eggs.length) hatch(); else if(st.live&&st.live.dig){ dig=st.live.dig; dig.note=t('dig.back'); viewDig(); } else if(st.live&&st.live.run){ run=JSON.parse(JSON.stringify(st.live.run)); run.kind==='delve'?doors():floorSheet(); } else { shut(); const fk=fbDue(); if(fk) fbSheet(fk); else back(); } }
+Object.assign(ACT,PRIV.act);
+function begin(){ fight=null; run=null; dig=null; drum=null; render(); if(!PRIV.ok()) PRIV.ask(); else if(st.onb<1) intro(); else if(st.onb<2&&st.eggs.length) hatch(); else if(st.live&&st.live.dig){ dig=st.live.dig; dig.note=t('dig.back'); viewDig(); } else if(st.live&&st.live.run){ run=JSON.parse(JSON.stringify(st.live.run)); run.kind==='delve'?doors():floorSheet(); } else { shut(); const fk=fbDue(); if(fk) fbSheet(fk); else back(); } }
 // coming back after a while: what happened, and one clear next step
 function back(){ const w=Math.floor(waiting()); if(st.onb<2||w<rate()*180) return; const ms=Date.now()-st.idle, h=Math.floor(ms/36e5), ex=Math.round(Math.min(w,rate()*240)*TUNE.ex), kl=Math.max(1,Math.round(w/6)), tm=team();
   sheet(`<div class="wb"><div class="wbsky"><canvas class="wbcv"></canvas><div class="wbteam">${tm.map((m,i)=>img(url(m.fam,m.stage,m)).replace('class="px"',`class="px wbh" style="animation-delay:${i*.12}s"`)).join('')}</div></div>
@@ -1915,7 +1978,7 @@ const HS=(()=>{
   // "8234", "8.234 stappen", "8,234 steps", "8234.0" -> 8234
   function num(s){ const m=/[\d][\d.,\s  ]*/.exec(String(s||'')); if(!m) return NaN; let x=m[0].trim().replace(/[.,]\d{1,2}$/,''); x=x.replace(/[^\d]/g,''); return x?parseInt(x,10):NaN; }
   const counted=()=>st.log.filter(l=>l.sport==='walk'&&dayOf(new Date(l.ts))===dayOf()).reduce((a,l)=>a+l.val,0);
-  function take(raw){ const n=num(raw); if(!(n>0)||n>100000) return; if(!st.onb||st.onb<2){ toast(t('hs.first')); return; }
+  function take(raw){ const n=num(raw); if(!(n>0)||n>100000) return; if(!PRIV.ok()||!st.onb||st.onb<2){ toast(t('hs.first')); return; }
     const add=n-counted(); if(add<=0){ toast(t('hs.none',{n:fmt(n)})); return; }
     if(fight||run||dig||drum) return; shut(); tab='move'; pick='walk'; when=0; logSport(add,true); }
   const base=()=>location.origin+location.pathname;
