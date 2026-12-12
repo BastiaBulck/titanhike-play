@@ -2288,7 +2288,7 @@ const SFX_TRIM={tik:3.98,ei:.75,spreuk:1,heal:.9,mis:1.5,evo:.7,zwaard:.54,treff
 const HOME=['kamp','tocht'];
 // Recorded pieces (made with ElevenLabs Music, Starter plan, 12 dec 2026): played from a file with a seamless loop between a and b seconds.
 // If the file cannot be loaded the code-made track of the same name plays instead.
-const MFILE={ baas:{src:'music/baas.mp3',a:17.95,b:70.358,trim:.64}, baas2:{src:'music/baas2.mp3',a:14.9,b:81.248,trim:.46,fb:'baas'}, minibaas:{src:'music/minibaas.mp3',a:12.35,b:61.915,trim:.47,fb:'titaan'} };
+const MFILE={ baas:{src:'music/baas.mp3',a:17.95,b:70.358,trim:.64}, baas2:{src:'music/baas2.mp3',a:14.9,b:81.248,trim:.46,fb:'baas'}, minibaas:{src:'music/minibaas.mp3',a:12.35,b:61.915,trim:.47,fb:'titaan'}, home:{src:'music/thuis.mp3',a:19.05,b:59.727,trim:.37,fb:'kamp'}, gevF:{src:'music/gevecht_f.mp3',a:5.6,b:49.517,trim:.37,fb:'gevecht'}, gevG:{src:'music/gevecht_g.mp3',a:7.3,b:55.309,trim:.37,fb:'gevecht'} };
 const Music={ on:null, C:null, bus:null, timer:0, next:0, n:0, loops:0, rest:0, pl:-1, mv:null, fv:null,
   outs(ac){ if(!this.mv||this.mv.context!==ac){ const c=ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=3; c.connect(ac.destination); this.mv=ac.createGain(); this.mv.connect(c); this.fv=ac.createGain(); this.fv.connect(c); } this.level(); },
   level(){ if(!this.mv) return; const k=v=>Math.pow(Math.max(0,Math.min(100,v))/100,1.5)*2; const t=this.mv.context.currentTime; this.mv.gain.setTargetAtTime(k(volM()),t,.05); this.fv.gain.setTargetAtTime(k(volS()),t,.03); },
@@ -2379,7 +2379,7 @@ const misPay=()=>Math.round(rate()*20+10);
 // ---------- sound
 let ac; function audio(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume(); return ac; }catch(e){ return null; } }
 const volM=()=>st.mute||!st.music?0:(st.vm??30), volS=()=>st.mute?0:(st.vs??50);
-function tune(){ if(!ac||!volM()||document.hidden||drum) return Music.stop(); Music.play(fight?(fight.s.u.some(u=>u.boss)?(floorOf(fight.room)%2?'baas2':'baas'):midRoom(fight.room)?'minibaas':'gevecht'):run?'gevecht':dig?'tocht':'home'); }
+function tune(){ if(!ac||!volM()||document.hidden||drum) return Music.stop(); Music.play(fight?(fight.s.u.some(u=>u.boss)?(floorOf(fight.room)%2?'baas2':'baas'):midRoom(fight.room)?'minibaas':fight.room%2?'gevG':'gevF'):run?'gevF':dig?'tocht':'home'); }
 function snd(k){ if(!volS()) return; Music.fx({tap:'tik',hit:Math.random()<.5?'zwaard':'treffer',crit:'kritiek2',coin:'munt2',chest:'kist2',loot:'buit',block:'blok',lvl:'levelup2',cast:'spreuk',charge:'opladen2',slam:'slag2',win:'winst2',lose:'verlies2',egg:'ei',heal:'heal',miss:'mis',dig:'mis'}[k]||k); }
 function muteIcon(){ const b=$('#mut'); if(!b) return; b.setAttribute('aria-pressed',st.mute?'true':'false'); b.innerHTML=`<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 6h3l4-3h1v10H9L5 10H2z"/>${st.mute?'<path fill="#ff9a8a" d="M11 5h1v1h1v1h1v-2h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1v-1h-1v1h-1v1h-1v-1h1v-1h1V8h-1V7h-1V6h1z"/>':'<path fill="currentColor" d="M12 5h1v1h1v4h-1v1h-1v-1h1V6h-1z"/>'}</svg>`; }
 let tt; function toast(s){ const e=$('#toast'); e.textContent=s; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2600); }
