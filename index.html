@@ -2385,7 +2385,9 @@ Object.assign(SFX_TRIM,{slag_a:.5,slag_b:.45,slag_c:.5,treffer_gs:.58,kritiek_gs
 const HOME=['kamp','tocht'];
 // Recorded pieces (made with ElevenLabs Music, Starter plan, 12 dec 2026): played from a file with a seamless loop between a and b seconds.
 // If the file cannot be loaded the code-made track of the same name plays instead.
-const MFILE={ baas:{src:'music/baas.mp3',a:17.95,b:70.358,trim:.64}, baas2:{src:'music/baas2.mp3',a:14.9,b:81.248,trim:.46,fb:'baas'}, minibaas:{src:'music/minibaas.mp3',a:12.35,b:61.915,trim:.47,fb:'titaan'}, home:{src:'music/thuis.mp3',a:19.05,b:59.727,trim:.37,fb:'kamp'}, gevF:{src:'music/gevecht_f.mp3',a:5.6,b:49.517,trim:.37,fb:'gevecht'}, gevG:{src:'music/gevecht_g.mp3',a:7.3,b:55.309,trim:.37,fb:'gevecht'} };
+// thuismuziek wisselt af: elk stuk speelt 2 lussen, dan het volgende (Bastia 12 dec: H alleen werd saai)
+const HOMEF=['home','home2','home3','home4'];
+const MFILE={ baas:{src:'music/baas.mp3',a:17.95,b:70.358,trim:.64}, baas2:{src:'music/baas2.mp3',a:14.9,b:81.248,trim:.46,fb:'baas'}, minibaas:{src:'music/minibaas.mp3',a:12.35,b:61.915,trim:.47,fb:'titaan'}, home:{src:'music/thuis.mp3',a:19.05,b:59.727,trim:.37,fb:'kamp'}, home2:{src:'music/thuis_a.mp3',a:4.0,b:83.849,trim:.40,fb:'kamp'}, home3:{src:'music/thuis_i.mp3',a:12.35,b:70.203,trim:.45,fb:'kamp'}, home4:{src:'music/thuis_j.mp3',a:19.8,b:68.521,trim:.47,fb:'kamp'}, gevF:{src:'music/gevecht_f.mp3',a:5.6,b:49.517,trim:.37,fb:'gevecht'}, gevG:{src:'music/gevecht_g.mp3',a:7.3,b:55.309,trim:.37,fb:'gevecht'} };
 const Music={ wid:0, win:0, on:null, C:null, bus:null, timer:0, next:0, n:0, loops:0, rest:0, pl:-1, mv:null, fv:null,
   outs(ac){ if(!this.mv||this.mv.context!==ac){ const c=ac.createDynamicsCompressor(); c.threshold.value=-14; c.ratio.value=3; c.connect(ac.destination); this.mv=ac.createGain(); this.mv.connect(c); this.fv=ac.createGain(); this.fv.connect(c); } this.level(); },
   level(){ if(!this.mv) return; const k=v=>Math.pow(Math.max(0,Math.min(100,v))/100,1.5)*2; const t=this.mv.context.currentTime; this.mv.gain.setTargetAtTime(k(volM()),t,.05); this.fv.gain.setTargetAtTime(k(volS()),t,.03); },
@@ -2396,17 +2398,18 @@ const Music={ wid:0, win:0, on:null, C:null, bus:null, timer:0, next:0, n:0, loo
   fanfareStop(){ if(!this.win) return; this.win=0; this.wid++; this.stop(); this.on=null; if(typeof tune==='function') tune(); },
   play(name){ if(this.win&&name){ if(Date.now()<this.wend) return; this.win=0; } if(MFILE[name]&&MFILE[name].bad&&MFILE[name].fb) name=MFILE[name].fb; if(this.on===name) return; this.stop(); if(!name) return; const ac=audio(); if(!ac) return; this.outs(ac); this.on=name;
     const bus=ac.createGain(); bus.gain.setValueAtTime(0,ac.currentTime); bus.gain.linearRampToValueAtTime(1,ac.currentTime+1.5); bus.connect(this.mv); this.bus=bus;
-    if(MFILE[name]&&!MFILE[name].bad) return this.file(ac,name,bus);
+    if(name==='home'){ for(let i=0;i<HOMEF.length;i++){ const k=HOMEF[this.hi=((this.hi??-1)+1)%HOMEF.length]; if(!MFILE[k].bad) return this.file(ac,k,bus,'home'); } }
+    else if(MFILE[name]&&!MFILE[name].bad) return this.file(ac,name,bus);
     if(name==='home') this.pl=(this.pl+1)%HOME.length; this.start(ac,name==='home'?HOME[this.pl]:name); this.next=ac.currentTime+.1; this.rest=0;
     const max=name==='home'?2:name==='zegelus'?99:name==='titaan'||name==='baas'||name==='baas2'||name==='minibaas'?99:3;
     this.timer=setInterval(()=>{ if(ac.state!=='running') return; const now=ac.currentTime; if(this.next<now-1) this.next=now+.05;
       while(this.next<now+1.2){ if(this.rest){ if(now+1.2<this.rest) return; this.rest=0; this.next=Math.max(this.next,now+.05); if(this.on==='home'){ const old=this.C.out; setTimeout(()=>old.disconnect(),8000); this.pl=(this.pl+1)%HOME.length; this.start(ac,HOME[this.pl]); } }
         this.next+=SND.bar(this.C,this.n++,this.next); if(this.n%this.C.bars===0&&++this.loops>=max){ this.loops=0; this.rest=this.next+20; this.next=this.rest; } } },250); },
-  file(ac,name,bus){ const F=MFILE[name], go=buf=>{ if(this.on!==name||this.bus!==bus) return; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=buf; s.loop=true; s.loopStart=F.a; s.loopEnd=F.b; g.gain.value=F.trim; s.connect(g).connect(bus); s.start(); this.src=s; };
+  file(ac,name,bus,tag=name){ const F=MFILE[name], go=buf=>{ if(this.on!==tag||this.bus!==bus) return; if(tag==='home') this.rot=setTimeout(()=>{ if(this.on==='home'&&this.bus===bus){ this.on=null; this.play('home'); } },(F.a+2*(F.b-F.a))*1000); const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=buf; s.loop=true; s.loopStart=F.a; s.loopEnd=F.b; g.gain.value=F.trim; s.connect(g).connect(bus); s.start(); this.src=s; };
     if(F.buf) return go(F.buf);
     F.p=F.p||fetch(F.src).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(b=>F.buf=b);
-    F.p.then(go).catch(()=>{ F.bad=1; F.p=null; if(this.on===name&&this.bus===bus){ this.on=null; this.play(name); } }); },
-  stop(){ clearInterval(this.timer); if(this.src){ const s=this.src; setTimeout(()=>{ try{ s.stop(); }catch(e){} },1000); this.src=null; } if(this.bus){ const b=this.bus, ac=b.context; b.gain.cancelScheduledValues(ac.currentTime); b.gain.setValueAtTime(b.gain.value,ac.currentTime); b.gain.linearRampToValueAtTime(0,ac.currentTime+.8); setTimeout(()=>b.disconnect(),1000); this.bus=null; } this.on=null; } };
+    F.p.then(go).catch(()=>{ F.bad=1; F.p=null; if(this.on===tag&&this.bus===bus){ this.on=null; this.play(tag); } }); },
+  stop(){ clearInterval(this.timer); clearTimeout(this.rot); if(this.src){ const s=this.src; setTimeout(()=>{ try{ s.stop(); }catch(e){} },1000); this.src=null; } if(this.bus){ const b=this.bus, ac=b.context; b.gain.cancelScheduledValues(ac.currentTime); b.gain.setValueAtTime(b.gain.value,ac.currentTime); b.gain.linearRampToValueAtTime(0,ac.currentTime+.8); setTimeout(()=>b.disconnect(),1000); this.bus=null; } this.on=null; } };
 
 // Old chip sound, kept only for the hidden Titan Drums mode
 const Chip={ node:null,
