@@ -2793,6 +2793,9 @@ const teamPower=(team,ctx)=>team.length?(delveBase(team,ctx)+bossLevel(team,ctx)
 const REC_WIN = .75;
 function recPower(team,ctx,wins){ const at=L=>team.map(m=>({...m,lvl:L})); let lo=1, hi=900; if(!wins(at(hi))) return null; while(lo<hi){ const m=(lo+hi)>>1; if(wins(at(m))) hi=m; else lo=m+1; } return teamPower(at(lo),ctx); }
 function recRoom(team,ctx,room,k){ return recPower(team,ctx,tm=>{ let w=0; for(let i=0;i<12;i++) if(new Fight(tm,ctx,room,k,9001+i*77).run()==='win') w++; return w>=12*REC_WIN; }); }
+/* hotfix 16 dec (titanhike v0.52.2): recommended power is fixed per room, measured with a fixed reference team */
+const REC_REF=['sintel','fern','rol','mos'], REC_SIZE=n=>n<=7?1:n<=15?2:n<=19?3:4, REC_K=50, REC_FIX={};
+function recFixed(n){ if(!(n in REC_FIX)){ const tm=REC_REF.slice(0,REC_SIZE(n)).map((f,i)=>({fam:f,lvl:1,star:1,stage:0,pos:[1,0,2,4][i]})); REC_FIX[n]=recRoom(tm,{relics:{},legacy:0,skills:newSkills(),gear:[]},n,REC_K); } return REC_FIX[n]; }
 function recFoes(team,ctx,foes){ return recPower(team,ctx,tm=>{ const hp={}; tm.forEach(m=>hp[m.fam]=1); let w=0; for(let i=0;i<8;i++) if(new Fight(tm,ctx,0,0,3+i*41,{foes:foes.map(f=>({...f})),hp}).run()==='win') w++; return w>=8*REC_WIN; }); }
 function delvePool(ar){ const out=[]; for(let i=Math.max(0,ar-DELVE_AREAS);i<Math.min(ar,AREA.length);i++){ const A=AREA[i]; for(const kk in A.pool) if(KIN[kk]) out.push([i,kk]); } return out; }
 function delveFoes(base,room,kind,seed,echo,ar){ const n=delveLevel(base,room); if(kind==='guard') return [echoFoe(echo===undefined?n:Math.min(n,echo-DELVE_ECHO.off),seed)];
@@ -3375,7 +3378,7 @@ function winChance(room,kk){ const tm=team(); if(!tm.length) return 0; const k=k
 let powKey='', powVal=0; const recC={};
 const teamKey=()=>[JSON.stringify(team().map(m=>[m.fam,m.lvl,m.star,m.mst,m.relic,m.pos,m.wpn,m.arm])),JSON.stringify(st.relics),JSON.stringify(st.gear||[]),st.legacy,totalLevel(st.skills)].join('|');
 function myPow(){ const k=teamKey(); if(k!==powKey){ powKey=k; try{ powVal=powNum(teamPower(team(),st)); }catch(e){ powVal=0; } } return powVal; }
-function recPow(room){ const k=room+'|'+kracht()+'|'+titanHelp(st,room)+'|'+teamKey(); if(recC.k!==k){ let v=null; try{ const r=recRoom(team(),st,room,kracht()); v=r==null?null:powNum(r); }catch(e){} recC.k=k; recC.v=v; } return recC.v; }
+function recPow(room){ if(recC[room]===undefined){ let v=null; try{ const r=recFixed(room); v=r==null?null:powNum(r); }catch(e){} recC[room]=v; } return recC[room]; }
 const powRow=(have,rec)=>`<div class="pwr ${rec==null?'':have>=rec?'ok':have>=rec*.6?'mid':'low'}"><span>${t('pow.you')} <b class="num">${num(have)}</b></span>${rec==null?'':`<span>${t('pow.rec')} <b class="num">${num(rec)}</b></span>`}</div>`;
 const chTier=c=>c<.15?0:c<.45?1:c<.75?2:c<.95?3:4, chName=c=>t('ch.'+chTier(c)), chanceTag=c=>`<span class="chance ${['low','low','mid','ok','ok'][chTier(c)]}">${t('quest.chance',{n:chName(c)})}</span>`;
 /* Path map (Bastia 13 dec, his Paint sketch): the 10 rooms of this area as stones on a winding path, the hero on the current room,
@@ -4186,7 +4189,7 @@ document.addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.
   h.t=setTimeout(step,380); });
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{ if(!lvHold) return; clearTimeout(lvHold.t); lvHold.end=Date.now(); if(!lvHold.n) lvHold=null; }));
 // voor een nieuwe kamer: 1x per dag vragen of je eerst wil levelen als er 3+ levels klaarliggen
-function lvAsk(room){ if((location.hash==='#test'&&!window.LVASK)||st.onb<2||!guideDone()||room<st.cleared||st.lvAsk===dayOf()) return false; const n=readyUps(st.mons,st.pit); if(n<3) return false; st.lvAsk=dayOf(); save();
+function lvAsk(room){ if((location.hash==='#test'&&!window.LVASK)||st.onb<2||!guideDone()||room<st.cleared||st.lvAsk===dayOf()) return false; const n=readyUps(st.mons,st.pit); if(n<3) return false; const rp=recPow(room); if(rp==null||myPow()>=rp) return false; st.lvAsk=dayOf(); save();
   sheet(`<h2>${t('lv.askH',{n})}</h2>${mossyBub('juich',t('lv.ask',{n}))}<button class="btn cut big fight" data-a="lvup">${t('lv.go')}</button><button class="btn cut quiet" data-a="lvfight" data-r="${room}">${t('lv.later')}</button>`,1); return true; }
 // 1x uitleg voor wie het oude systeem kende (of de gids al voorbij is)
 function potTip(){ if(tab!=='team'||st.onb<2||!guideDone()) return; const L=(st.learn=st.learn||{}); if(L.pot1) return; L.pot1=1; save();
