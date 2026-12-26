@@ -1,6 +1,6 @@
-# Titanhike (test version)
+# Surgelands (test version)
 
-Titanhike is a pixel-art idle RPG powered by real exercise: your walks, runs, rides, swims, strength sessions and sleep make your chibi heroes stronger so they can defeat the titans.
+Surgelands (formerly Titanhike) is a pixel-art idle RPG powered by real exercise: your walks, runs, rides, swims, strength sessions and sleep make your chibi heroes stronger so they can defeat the titans.
 
 **Play:** https://bastiabulck.github.io/titanhike-play/
 
